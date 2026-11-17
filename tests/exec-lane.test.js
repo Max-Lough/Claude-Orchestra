@@ -1602,6 +1602,14 @@ function case19() {
         new RegExp('^effort: ' + effort + '$', 'm').test(t) && /^maxTurns: 60$/m.test(t),
       (t.match(/^(name|model|effort|maxTurns): .*$/gm) || []).join(' | ')
     );
+    // 3.10.1: compaction is a backstop well above the Director's ~250k
+    // relaunch point, and a 1h cache stops a full rewrite on every wake
+    // (subagents default to 5m). Plain integer: frontmatter reads 500k as 500.
+    check(
+      rel + ': autoCompactWindow 500000 and experimental.cacheTtl 1h (nested map)',
+      /^autoCompactWindow: 500000$/m.test(t) && /^experimental:\n {2}cacheTtl: 1h$/m.test(t),
+      (t.match(/^(autoCompactWindow|experimental|\s+cacheTtl):.*$/gm) || ['missing']).join(' | ')
+    );
     check(
       rel + ': tools are exactly Agent, Read, Write, Edit, SendMessage (no Bash, Grep, Glob)',
       tools.split(/,\s*/).sort().join(',') === 'Agent,Edit,Read,SendMessage,Write' &&
@@ -1623,6 +1631,10 @@ function case19() {
     ['never arbitrates past a REVISE', leadRule(6), '**Never arbitrate past a REVISE.**'],
     ['never reports while a reply is outstanding', leadRule(7), 'Never report while a reply you asked for is outstanding.'],
     ['writes status at every milestone with seq +1', leadRule(8), 'add 1 to `seq` each write'],
+    ['the ledger is what a fresh lead continues from', leadRule(9), 'that lead knows only the charter, your status file and your ledger'],
+    ['open findings live in the ledger verbatim', leadRule(9), 'open review findings verbatim'],
+    ['re-grounds after a compaction', leadRule(9), 'If your context has been compacted, re-read your status file and ledger before your next dispatch.'],
+    ['checkpoints when compaction lost track of children', leadRule(9), 'return STATUS: CHECKPOINT with TRIGGER: context compacted'],
   ]) {
     check('lead law: ' + name, text.includes(phrase), 'missing: ' + phrase + '\n' + (text.slice(0, 160) || 'the carrying rule is gone'));
   }
@@ -1688,6 +1700,10 @@ function case19() {
     ['no silent continuation on an escalation', 'Never let it continue silently.'],
     ['resume by agent id', '**Resume by agent id**'],
     ['the maxTurns-stop resume', 'A lead stopped by `maxTurns` leaves no report'],
+    ['the check-in reads the context gauge', 'read each status file and context gauge'],
+    ['the gauge file', '`.claude/orchestra-context/<agent id>.json`'],
+    ['relaunch past ~250k instead of resuming', 'Past roughly 250k, launch a fresh lead on the same charter'],
+    ['compaction is a backstop', 'Leads auto-compact at 500k as a backstop, not a plan.'],
     ['leads never edit code', 'Leads never edit code'],
     ['interactive only', 'interactive sessions only'],
   ]) {

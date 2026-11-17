@@ -668,6 +668,23 @@ function case17_uninstallRemovesLeadClocks() {
   check('uninstall succeeds', ok(r), out(r));
   check('uninstall removes .claude/orchestra-leads/ and its clock files', !fs.existsSync(dir), census(target).join(','));
 
+  // 3.10.1 context gauges go the same way; a stray user file stays.
+  const tg = tmpdir('orchestra-install-');
+  install(tg, ['--no-packs', '--no-specialists']);
+  const gdir = path.join(tg, '.claude', 'orchestra-context');
+  fs.mkdirSync(gdir, { recursive: true });
+  fs.writeFileSync(path.join(gdir, 'a1.json'), '{"type":"lead","context":5,"peak":9,"compactions":0,"updated":"2026-11-16T00:00:00Z"}', 'utf8');
+  fs.writeFileSync(path.join(gdir, 'a1.json.7-8.tmp'), '{}', 'utf8');
+  install(tg, ['--uninstall']);
+  check('uninstall removes .claude/orchestra-context/ when it holds only gauges', !fs.existsSync(gdir), census(tg).join(','));
+  install(tg, ['--no-packs', '--no-specialists']);
+  fs.mkdirSync(gdir, { recursive: true });
+  fs.writeFileSync(path.join(gdir, 'a2.json'), '{"type":"lead","context":5,"peak":9,"compactions":0,"updated":"x"}', 'utf8');
+  fs.writeFileSync(path.join(gdir, 'mine.json'), '{"mine":true}', 'utf8');
+  install(tg, ['--uninstall']);
+  check('uninstall removes a gauge file but keeps a user file and the directory',
+    !fs.existsSync(path.join(gdir, 'a2.json')) && fs.existsSync(path.join(gdir, 'mine.json')), fs.existsSync(gdir) ? fs.readdirSync(gdir).join(',') : 'dir gone');
+
   // A stray non-clock file is the user's: keep it and the directory.
   const t2 = tmpdir('orchestra-install-');
   install(t2, ['--no-packs', '--no-specialists']);

@@ -1431,6 +1431,63 @@ function case29_leadBudgetClock() {
   check('no temp files are left behind', leftovers.length === 0, leftovers.join(','));
 }
 
+// 3.10.1 context gauge: on every subagent tool call the guard records the
+// agent's latest prompt size from its own transcript, for the Director's
+// resume-or-relaunch call. It never decides anything and fails open.
+function case31_contextGauge() {
+  section('31. Context gauge: .claude/orchestra-context/<agent_id>.json');
+  const proj = tmpdir('orchestra-guard-');
+  const sessDir = tmpdir('orchestra-guard-sess-');
+  const mainTp = path.join(sessDir, 'sess0001.jsonl');
+  fs.writeFileSync(mainTp, '', 'utf8');
+  const id = 'agauge0001';
+  const subTp = path.join(sessDir, 'sess0001', 'subagents', 'agent-' + id + '.jsonl');
+  fs.mkdirSync(path.dirname(subTp), { recursive: true });
+  const turn = (inp, cw, cr) => JSON.stringify({ type: 'assistant', isSidechain: true, message: { model: 'claude-opus-5-5',
+    usage: { input_tokens: inp, cache_creation_input_tokens: cw, cache_read_input_tokens: cr, output_tokens: 500 } } }) + '\n';
+  const gauge = path.join(proj, '.claude', 'orchestra-context', id + '.json');
+  const readGauge = () => { try { return JSON.parse(fs.readFileSync(gauge, 'utf8')); } catch (_) { return null; } };
+  const call = (tp, tool) => decisionOf(runGuard(proj, { tool_name: tool || 'Bash', agent_id: id, agent_type: 'executor-heavy',
+    transcript_path: tp, tool_input: { command: 'echo hi' } }));
+
+  // Derived from the main transcript path; the last assistant turn wins.
+  fs.writeFileSync(subTp, turn(10, 40000, 0) + JSON.stringify({ type: 'user', message: { content: 'x' } }) + '\n' + turn(2, 3000, 297000), 'utf8');
+  const d1 = call(mainTp);
+  const g1 = readGauge();
+  check('main-session transcript_path -> gauge derived from <session>/subagents/agent-<id>.jsonl, call allowed',
+    d1.decision === 'allow' && g1 && g1.context === 300002 && g1.peak === 300002 && g1.compactions === 0 && g1.type === 'executor-heavy', JSON.stringify(g1));
+
+  // The agent's own transcript path works too; growth raises the peak.
+  fs.appendFileSync(subTp, turn(1, 9999, 400000), 'utf8');
+  call(subTp);
+  const g2 = readGauge();
+  check('own transcript_path -> context and peak follow growth', g2 && g2.context === 410000 && g2.peak === 410000 && g2.compactions === 0, JSON.stringify(g2));
+
+  // A drop below half is a compaction; the peak holds.
+  fs.appendFileSync(subTp, turn(5, 30000, 15000), 'utf8');
+  call(subTp, 'Read');
+  const g3 = readGauge();
+  check('a drop below half counts one compaction and keeps the peak', g3 && g3.context === 45005 && g3.peak === 410000 && g3.compactions === 1, JSON.stringify(g3));
+
+  // Leads are gauged as well, and the gauge does not touch the budget clock's decision.
+  const dLead = decisionOf(runGuard(proj, { tool_name: 'Agent', agent_id: id, agent_type: 'lead', transcript_path: subTp,
+    tool_input: { subagent_type: 'scout', prompt: 'x' } }));
+  check('a lead call is gauged and still decided by company law (allow)', dLead.decision === 'allow' && readGauge().type === 'lead', JSON.stringify(readGauge()));
+
+  // Fail open: missing transcript, no usage, unsafe id, main-session call.
+  const before = fs.readFileSync(gauge, 'utf8');
+  const dMissing = decisionOf(runGuard(proj, { tool_name: 'Bash', agent_id: 'anone0001', agent_type: 'executor', transcript_path: path.join(sessDir, 'nope.jsonl'), tool_input: {} }));
+  check('missing transcript -> allow, no gauge file', dMissing.decision === 'allow' && !fs.existsSync(path.join(proj, '.claude', 'orchestra-context', 'anone0001.json')), '');
+  fs.writeFileSync(subTp, '{ not json\n' + JSON.stringify({ type: 'user' }) + '\n', 'utf8');
+  call(subTp);
+  check('a tail with no usable assistant turn leaves the gauge untouched', fs.readFileSync(gauge, 'utf8') === before, '');
+  const dUnsafe = decisionOf(runGuard(proj, { tool_name: 'Bash', agent_id: '../../evil', agent_type: 'executor', transcript_path: mainTp, tool_input: {} }));
+  check('an unsafe agent_id -> allow, nothing written outside', dUnsafe.decision === 'allow' && !fs.existsSync(path.join(proj, '..', 'evil.json')), '');
+  const listBefore = fs.readdirSync(path.dirname(gauge)).sort().join(',');
+  runGuard(proj, { tool_name: 'Read', transcript_path: mainTp, tool_input: { file_path: 'x' } });
+  check('a main-session call writes no gauge', fs.readdirSync(path.dirname(gauge)).sort().join(',') === listBefore, '');
+}
+
 // Review-round regressions that survive the guard trim: the clock's state
 // never leaves the project through a link, and a lead never writes the pause
 // path, whatever the Director-model evidence.
@@ -1530,6 +1587,7 @@ try {
   case28_companyLaw();
   case29_leadBudgetClock();
   case30_reviewRound1();
+  case31_contextGauge();
 } catch (e) {
   check('the suite ran to completion', false, (e && e.stack) || e);
 }

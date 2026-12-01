@@ -9,6 +9,54 @@ touches.
 Entries name the failure that prompted the change. A harness that only records
 *what* it changed teaches nobody why the old way looked reasonable.
 
+## 3.11.0 — trial: a Fable lead on user request
+
+**Merged to `main` with 3.10.1** after the owner approved the team-leads trial.
+
+- **No lead could run on Fable.** Both lead tiers were Opus, so a user who wanted a
+  Fable mini-director for a sub-goal had no way to ask for one. Executors already had
+  `executor-fable` for that.
+- **`lead-fable` (Fable, high).** Same law as `lead` (the test pins identical bodies),
+  same tools, `maxTurns`, compaction window and cache TTL. User request only: the
+  Director charters it when the user names it, for one charter or for the session's
+  leads, and never re-charters into it on its own judgment. Its team is unchanged, so
+  it still never dispatches a Fable executor.
+- **Guard and installer.** `lead-fable` joins `LEAD_TYPES` (write scope, team, budget
+  clock, pause-path deny) and the core agent list. The lead status line's tier field
+  now reads `high | xhigh | fable`.
+- **CI: the review-lane prune control failed on git 2.56.** Newer git reports an
+  unhooked worktree as `gitfile does not point to a valid repository`, not
+  `not a git repository`; the control accepts both. Test only.
+
+## 3.10.1 — trial: the Director watches context size
+
+**Branch-only, like 3.10.0.**
+
+- **Context grew unwatched and every turn paid for all of it.** In a PiratePartyPals
+  session (2026-11-15/16) leads reached 753k tokens and `executor-heavy` runs 777k,
+  over about 300 turns each. Every turn re-reads the whole context. Leads were worst:
+  subagents get a 5-minute prompt cache by default, so a lead that waited on a child
+  rewrote its whole context to cache on almost every wake (one lead did 26 rewrites
+  at up to 743k each). The lead budget clock forced CHECKPOINTs, but a Director resume
+  continues the same context, so a checkpoint never made it smaller. The Director
+  could not see any of this.
+- **Guard: a context gauge per subagent.** `.claude/orchestra-context/<agent_id>.json`
+  holds current and peak prompt tokens and a compaction count, read from the agent's
+  own transcript on each of its tool calls. Never decides a call; fails open; removed
+  on uninstall.
+- **ORCHESTRA.md §2 "Resume or relaunch".** The Director reads the gauge at check-ins
+  and before any resume. Past roughly 250k it launches a fresh lead on the same charter
+  from the old lead's status file and ledger. §8.5 applies the same reading to warm
+  executor resumes.
+- **Leads: `autoCompactWindow: 500000` and `experimental.cacheTtl: 1h`.** Compaction is
+  a backstop well above the relaunch point. A lead's durable state is its ledger
+  (3k–14k tokens in the field) against a ~45k start, so a fresh lead loses little.
+- **Lead law 9: the ledger is the lead's memory.** It keeps every order's state,
+  in-flight children with agent ids, and open review findings verbatim or by path,
+  because a relaunched lead knows nothing else. After a compaction the lead re-reads
+  its status file and ledger, and returns CHECKPOINT (`TRIGGER: context compacted`) if
+  they can't account for every running child and outstanding reply.
+
 ## 3.10.0 — trial: cheaper executors by default (routing trial, pre-Early-Access)
 
 **Branch-only, like 3.9.x.** An install carries the trial when its

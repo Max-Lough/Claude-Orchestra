@@ -55,7 +55,7 @@
  * model is positively identified as Fable/Opus, same as every other denial
  * in this guard: nothing is enforced against a Sonnet/Haiku session, or one
  * whose model cannot yet be determined. The one exception is a lead (lead,
- * lead-xhigh): company law denies its pause-path write by type, in any
+ * lead-xhigh, lead-fable): company law denies its pause-path write by type, in any
  * session (main()). Windows spelling aliases (case, NTFS
  * ADS suffix, trailing dots/spaces) are normalised before comparison so none
  * of them dodge the deny once it applies.
@@ -1010,7 +1010,7 @@ function classifyMemoryOperation(toolName, toolInput, memoryPatterns) {
 // agent_type alone, independent of the Director-model check; a genuine pause
 // file stands them down.
 
-const LEAD_TYPES = new Set(['lead', 'lead-xhigh']);
+const LEAD_TYPES = new Set(['lead', 'lead-xhigh', 'lead-fable']);
 
 // Who a lead may start. Never another lead, a Fable executor, or a planning
 // lane: an order needing one is an ESCALATION. Every Codex executor is on the
@@ -1096,12 +1096,16 @@ const SAFE_AGENT_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 // Null unless the file's REAL path is exactly that state path, so a junction
 // or symlink cannot carry the state outside the project.
-function leadStatePath(agentId) {
+function agentStatePath(dirRel, agentId) {
   if (typeof agentId !== 'string' || !SAFE_AGENT_ID.test(agentId)) return null;
   const root = projectDir();
-  const rel = path.join(LEADS_STATE_REL, agentId + '.json');
+  const rel = path.join(dirRel, agentId + '.json');
   const file = path.join(root, rel);
   return path.relative(realish(root), realish(file)) === rel ? file : null;
+}
+
+function leadStatePath(agentId) {
+  return agentStatePath(LEADS_STATE_REL, agentId);
 }
 
 function isCounts(o) {
@@ -1164,6 +1168,78 @@ function restartLeadSegment(toolInput) {
   writeLeadState(file, state);
 }
 
+// ------------------------------------------------------- context gauge
+//
+// .claude/orchestra-context/<agent_id>.json, one per subagent:
+//   { type, context, peak, compactions, updated }
+// `context` is the prompt size (input + cache tokens) of the agent's latest
+// turn, read from the tail of its own transcript on each of its tool calls.
+// A drop below half the last reading counts as a compaction. The Director
+// reads it to choose between resuming an agent and relaunching it fresh
+// (ORCHESTRA.md §2). It never decides a call, and every error fails open.
+
+const CONTEXT_STATE_REL = path.join('.claude', 'orchestra-context');
+const GAUGE_TAIL_BYTES = 256 * 1024;
+
+function tokens(n) {
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+// The hook's transcript_path may be the agent's own transcript or the main
+// session's; a subagent's lives at <session>/subagents/agent-<id>.jsonl.
+function agentTranscriptPath(input) {
+  const tp = input.transcript_path;
+  if (typeof tp !== 'string' || tp === '') return null;
+  const own = 'agent-' + input.agent_id + '.jsonl';
+  if (path.basename(tp) === own) return tp;
+  return path.join(path.dirname(tp), path.basename(tp, '.jsonl'), 'subagents', own);
+}
+
+// Prompt tokens of the last assistant entry in the file's tail, or 0.
+function lastPromptTokens(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const size = fs.fstatSync(fd).size;
+    const n = Math.min(GAUGE_TAIL_BYTES, size);
+    const buf = Buffer.alloc(n);
+    fs.readSync(fd, buf, 0, n, size - n);
+    const lines = buf.toString('utf8').split('\n');
+    for (let i = lines.length - 1; i >= 0; i--) {
+      let e;
+      try { e = JSON.parse(lines[i]); } catch (_) { continue; }
+      const u = e && e.type === 'assistant' && e.message && e.message.usage;
+      if (!u || typeof u !== 'object') continue;
+      const t = tokens(u.input_tokens) + tokens(u.cache_creation_input_tokens) + tokens(u.cache_read_input_tokens);
+      if (t > 0) return t;
+    }
+    return 0;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function recordContext(input) {
+  try {
+    const file = agentStatePath(CONTEXT_STATE_REL, input.agent_id);
+    const tp = file && agentTranscriptPath(input);
+    if (!tp) return;
+    const context = lastPromptTokens(tp);
+    if (!context) return;
+    let prev = {};
+    try { prev = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (_) { /* first reading */ }
+    const last = tokens(prev.context);
+    writeLeadState(file, {
+      type: typeof input.agent_type === 'string' ? input.agent_type : '',
+      context,
+      peak: Math.max(tokens(prev.peak), context),
+      compactions: tokens(prev.compactions) + (last > 0 && context < last / 2 ? 1 : 0),
+      updated: new Date().toISOString(),
+    });
+  } catch (_) {
+    /* fail open: the gauge never affects a decision */
+  }
+}
+
 function main(raw) {
   // Escape hatch (user-controlled). ORCHESTRA_PAUSE=1 is checked first,
   // independent of the (possibly unparseable) input payload.
@@ -1181,6 +1257,7 @@ function main(raw) {
 
   const toolName = input.tool_name;
   const policy = loadPolicy();
+  if (input && input.agent_id) recordContext(input);
 
   // Self-pause: checked before EVERY other carve-out and exemption — before
   // the subagent exemption, before Agent handling, before the pause-exists

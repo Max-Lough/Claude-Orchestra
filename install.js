@@ -76,6 +76,7 @@ const AGENTS = [
   'reviewer.md',
   'lead.md',
   'lead-xhigh.md',
+  'lead-fable.md',
 ];
 
 // Core agents a past release shipped and a later one dropped or renamed.
@@ -109,6 +110,9 @@ function isOurRetiredAgent(file, name) {
 // .json/.tmp files, then the directory if that leaves it empty. A link at the
 // path is unlinked, never followed.
 const LEAD_CLOCKS_DIRNAME = 'orchestra-leads';
+// The guard's context gauges (.claude/orchestra-context/<agent_id>.json, 3.10.1)
+// are the same kind of runtime state and go the same way.
+const CONTEXT_GAUGES_DIRNAME = 'orchestra-context';
 
 // A clock file is `<agent_id>.json` holding the guard's state shape, or a
 // leftover `<agent_id>.json.<pid>-<ms>.tmp` from an interrupted write.
@@ -129,7 +133,25 @@ function isLeadClockFile(name, file) {
   }
 }
 
+// A gauge file is `<agent_id>.json` holding the guard's gauge shape, or a
+// leftover temp file from an interrupted write.
+function isContextGaugeFile(name, file) {
+  if (/^[A-Za-z0-9_-]{1,128}\.json\.\d+-\d+\.tmp$/.test(name)) return true;
+  if (!/^[A-Za-z0-9_-]{1,128}\.json$/.test(name)) return false;
+  try {
+    const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const n = (v) => Number.isFinite(v) && v >= 0;
+    return !!s && typeof s.type === 'string' && n(s.context) && n(s.peak) && n(s.compactions) && typeof s.updated === 'string';
+  } catch (_) {
+    return false;
+  }
+}
+
 function removeLeadClocks(dir) {
+  removeGuardState(dir, isLeadClockFile, LEAD_CLOCKS_DIRNAME + '/ (lead budget clocks)');
+}
+
+function removeGuardState(dir, isOwn, label) {
   let st;
   try {
     st = fs.lstatSync(dir);
@@ -142,13 +164,13 @@ function removeLeadClocks(dir) {
     } else if (st.isDirectory()) {
       for (const f of fs.readdirSync(dir)) {
         const p = path.join(dir, f);
-        if (fs.lstatSync(p).isFile() && isLeadClockFile(f, p)) fs.unlinkSync(p);
+        if (fs.lstatSync(p).isFile() && isOwn(f, p)) fs.unlinkSync(p);
       }
       if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
     } else {
       return;
     }
-    did('removed .claude/' + LEAD_CLOCKS_DIRNAME + '/ (lead budget clocks)');
+    did('removed .claude/' + label);
   } catch (_) {
     /* best effort: leftover clock state is inert */
   }
@@ -2540,6 +2562,7 @@ if (!uninstall) {
   }
   pruneRetiredAgents(agentsDir);
   removeLeadClocks(path.join(target, '.claude', LEAD_CLOCKS_DIRNAME));
+  removeGuardState(path.join(target, '.claude', CONTEXT_GAUGES_DIRNAME), isContextGaugeFile, CONTEXT_GAUGES_DIRNAME + '/ (context gauges)');
   const hookFiles = [GUARD, HOOKS_PACKAGE_JSON].concat(packHooks).map((h) => path.join(hooksDir, h));
   for (const f of hookFiles.concat([orchestraMd, pauseFile, stateFile])) {
     if (fs.existsSync(f)) {

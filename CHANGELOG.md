@@ -9,6 +9,22 @@ touches.
 Entries name the failure that prompted the change. A harness that only records
 *what* it changed teaches nobody why the old way looked reasonable.
 
+## 3.11.0 — trial: a Fable lead on user request
+
+**Merged to `main` with 3.10.1** after the owner approved the team-leads trial.
+
+- **No lead could run on Fable.** Both lead tiers were Opus, so a user who wanted a
+  Fable mini-director for a sub-goal had no way to ask for one. Executors already had
+  `executor-fable` for that.
+- **`lead-fable` (Fable, high).** Same law as `lead` (the test pins identical bodies),
+  same tools, `maxTurns`, compaction window and cache TTL. User request only: the
+  Director charters it when the user names it, for one charter or for the session's
+  leads, and never re-charters into it on its own judgment. Its team is unchanged, so
+  it still never dispatches a Fable executor.
+- **Guard and installer.** `lead-fable` joins `LEAD_TYPES` (write scope, team, budget
+  clock, pause-path deny) and the core agent list. The lead status line's tier field
+  now reads `high | xhigh | fable`.
+
 ## 3.10.1 — trial: the Director watches context size
 
 **Branch-only, like 3.10.0.**

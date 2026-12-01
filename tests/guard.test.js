@@ -1136,7 +1136,7 @@ function leadSpawn(subagentType, extra) {
 function case28_companyLaw() {
   section('28. Company law for leads: writes, spawns, non-leads left to frontmatter, pause');
 
-  for (const lead of ['lead', 'lead-xhigh']) {
+  for (const lead of ['lead', 'lead-xhigh', 'lead-fable']) {
     const proj = tmpdir('orchestra-guard-');
     fs.mkdirSync(path.join(proj, '.claude', 'plans', 'leads', 'auth'), { recursive: true });
     const dec = (tool, input) => decisionOf(runGuard(proj, subagentCall(lead, tool, input)));
@@ -1167,7 +1167,7 @@ function case28_companyLaw() {
       const d = dec('Agent', leadSpawn(t));
       check(lead + ' -> ' + t + ' -> allow', d.decision === 'allow', JSON.stringify(d));
     }
-    for (const t of ['lead', 'lead-xhigh', 'executor-fable', 'executor-fable-xhigh', 'architect-codex', 'general-purpose']) {
+    for (const t of ['lead', 'lead-xhigh', 'lead-fable', 'executor-fable', 'executor-fable-xhigh', 'architect-codex', 'general-purpose']) {
       const d = dec('Agent', leadSpawn(t));
       check(lead + ' -> ' + t + ' -> deny (outside the team)', d.decision === 'deny' && /outside a lead's team/.test(d.reason), JSON.stringify(d));
     }
@@ -1273,6 +1273,7 @@ function case28_companyLaw() {
     ['lead', 'Write', { file_path: 'src/a.js', content: 'x' }],
     ['lead', 'Agent', { subagent_type: 'lead', prompt: 'x' }],
     ['lead-xhigh', 'Agent', { subagent_type: 'executor', prompt: 'x' }],
+    ['lead-fable', 'Agent', { subagent_type: 'executor', prompt: 'x' }],
   ]) {
     const d = decisionOf(runGuard(p4, subagentCall(type, tool, input)));
     check('pause file: ' + type + ' ' + tool + ' -> allow', d.decision === 'allow', JSON.stringify(d));
@@ -1302,7 +1303,7 @@ function case29_leadBudgetClock() {
 
   const DENY_TEXT = /^Orchestra: lead budget crossed \((\d+ minutes of \d+|\d+ dispatches of \d+)\)\. Write your status file and return STATUS: CHECKPOINT now\.$/;
 
-  for (const lead of ['lead', 'lead-xhigh']) {
+  for (const lead of ['lead', 'lead-xhigh', 'lead-fable']) {
     const proj = tmpdir('orchestra-guard-');
     const id = 'a' + lead.replace(/-/g, '') + '0001';
     const stateFile = path.join(proj, '.claude', 'orchestra-leads', id + '.json');
@@ -1524,7 +1525,7 @@ function case30_reviewRound1() {
   for (const [label, transcriptModel] of [['no transcript', null], ['a Sonnet session', 'claude-sonnet-5-5']]) {
     const pz = tmpdir('orchestra-guard-');
     const tp = transcriptModel ? writeTranscript(pz, [assistantTurn(transcriptModel)]) : undefined;
-    for (const lead of ['lead', 'lead-xhigh']) {
+    for (const lead of ['lead', 'lead-xhigh', 'lead-fable']) {
       for (const [tool, ti] of [
         ['Write', { file_path: '.claude/orchestra.pause', content: '' }],
         ['Edit', { file_path: '.claude/orchestra.pause', old_string: 'a', new_string: 'b' }],

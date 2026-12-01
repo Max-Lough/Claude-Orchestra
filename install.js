@@ -76,6 +76,7 @@ const AGENTS = [
   'reviewer.md',
   'lead.md',
   'lead-xhigh.md',
+  'lead-fable.md',
 ];
 
 // Core agents a past release shipped and a later one dropped or renamed.

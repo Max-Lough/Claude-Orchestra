@@ -55,7 +55,7 @@
  * model is positively identified as Fable/Opus, same as every other denial
  * in this guard: nothing is enforced against a Sonnet/Haiku session, or one
  * whose model cannot yet be determined. The one exception is a lead (lead,
- * lead-xhigh): company law denies its pause-path write by type, in any
+ * lead-xhigh, lead-fable): company law denies its pause-path write by type, in any
  * session (main()). Windows spelling aliases (case, NTFS
  * ADS suffix, trailing dots/spaces) are normalised before comparison so none
  * of them dodge the deny once it applies.
@@ -1010,7 +1010,7 @@ function classifyMemoryOperation(toolName, toolInput, memoryPatterns) {
 // agent_type alone, independent of the Director-model check; a genuine pause
 // file stands them down.
 
-const LEAD_TYPES = new Set(['lead', 'lead-xhigh']);
+const LEAD_TYPES = new Set(['lead', 'lead-xhigh', 'lead-fable']);
 
 // Who a lead may start. Never another lead, a Fable executor, or a planning
 // lane: an order needing one is an ESCALATION. Every Codex executor is on the

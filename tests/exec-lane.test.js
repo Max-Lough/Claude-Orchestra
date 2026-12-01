@@ -1590,15 +1590,18 @@ function case19() {
   // Director's own clauses in ORCHESTRA.md.
   const leadDoc = read('agents/lead.md');
   const leadXDoc = read('agents/lead-xhigh.md');
+  // 3.11.0: a Fable lead, user request only, on the same law.
+  const leadFDoc = read('agents/lead-fable.md');
   const bodyOf = (t) => t.replace(/^---\n[\s\S]*?\n---\n/, '');
-  for (const [rel, t, name, effort] of [
-    ['agents/lead.md', leadDoc, 'lead', 'high'],
-    ['agents/lead-xhigh.md', leadXDoc, 'lead-xhigh', 'xhigh'],
+  for (const [rel, t, name, model, effort] of [
+    ['agents/lead.md', leadDoc, 'lead', 'opus', 'high'],
+    ['agents/lead-xhigh.md', leadXDoc, 'lead-xhigh', 'opus', 'xhigh'],
+    ['agents/lead-fable.md', leadFDoc, 'lead-fable', 'fable', 'high'],
   ]) {
     const tools = (/^tools: (.*)$/m.exec(t) || [])[1] || '';
     check(
-      rel + ': is ' + name + ', Opus at ' + effort + ', maxTurns 60',
-      new RegExp('^name: ' + name + '$', 'm').test(t) && /^model: opus$/m.test(t) &&
+      rel + ': is ' + name + ', ' + model + ' at ' + effort + ', maxTurns 60',
+      new RegExp('^name: ' + name + '$', 'm').test(t) && new RegExp('^model: ' + model + '$', 'm').test(t) &&
         new RegExp('^effort: ' + effort + '$', 'm').test(t) && /^maxTurns: 60$/m.test(t),
       (t.match(/^(name|model|effort|maxTurns): .*$/gm) || []).join(' | ')
     );
@@ -1618,6 +1621,9 @@ function case19() {
     );
   }
   check('lead-xhigh carries the identical law to lead', bodyOf(leadXDoc) === bodyOf(leadDoc), 'the two lead bodies differ');
+  check('lead-fable carries the identical law to lead', bodyOf(leadFDoc) === bodyOf(leadDoc), 'the lead-fable body differs');
+  check('lead-fable is user request only in its description', /^description: .*USER REQUEST ONLY/m.test(leadFDoc),
+    (/^description: .*$/m.exec(leadFDoc) || ['no description'])[0].slice(0, 160));
   const leadRule = (n) => (leadDoc.match(new RegExp('^' + n + '\\. \\*\\*.*$', 'm')) || [''])[0];
   for (const [name, text, phrase] of [
     ['never edits code', leadRule(1), '**You never edit code.**'],
@@ -1666,7 +1672,7 @@ function case19() {
   for (const rel of agentFiles) {
     const t = read(rel);
     const name = (/^name: (.*)$/m.exec(t) || [])[1] || rel;
-    if (name === 'lead' || name === 'lead-xhigh') continue;
+    if (name === 'lead' || name === 'lead-xhigh' || name === 'lead-fable') continue;
     const tools = (/^tools: (.*)$/m.exec(t) || [])[1];
     const keepsAgentOut = /^disallowedTools: .*\bAgent\b/m.test(t) || (tools !== undefined && !/\bAgent\b/.test(tools));
     check(rel + ': frontmatter keeps Agent out (only leads start agents)', keepsAgentOut,
@@ -1684,7 +1690,7 @@ function case19() {
     'GROWTH', 'REWORK', 'REVIEW:', 'BRANCH:', 'DECISIONS:', 'ASSUMPTIONS:', 'CLARIFY:', 'NEXT:']) {
     check('lead report format carries ' + label, leadReport.includes(label), leadReport.slice(0, 200) || 'no report block');
   }
-  check('lead status schema carries seq and state', /^lead: <name> · tier: high \| xhigh · seq: <n, \+1 per write> · state:/m.test(leadDoc), 'status schema line missing');
+  check('lead status schema carries seq and state', /^lead: <name> · tier: high \| xhigh \| fable · seq: <n, \+1 per write> · state:/m.test(leadDoc), 'status schema line missing');
   check('lead returns CHECKPOINT on a budget-clock denial and after a maxTurns stop',
     /"lead budget crossed": return STATUS: CHECKPOINT with TRIGGER: budget clock/.test(leadDoc) &&
       /STATUS: CHECKPOINT with TRIGGER: maxTurns/.test(leadDoc), 'a checkpoint trigger is missing');

@@ -1904,7 +1904,9 @@ async function case23() {
   const looseGit = spawnSync('git', ['-C', loose, 'rev-parse', '--git-dir'], { encoding: 'utf8' });
   check(
     'control: an UNLOCKED worktree is unhooked by someone else\'s prune',
-    looseGit.status !== 0 && /not a git repository/i.test(looseGit.stderr || ''),
+    // git 2.56 reports the same unhooking as "gitfile does not point to a
+    // valid repository"; older git says "not a git repository".
+    looseGit.status !== 0 && /not a git repository|gitfile does not point to a valid repository/i.test(looseGit.stderr || ''),
     'exit ' + looseGit.status + ': ' + (looseGit.stderr || looseGit.stdout || '')
   );
 

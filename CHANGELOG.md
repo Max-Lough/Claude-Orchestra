@@ -24,6 +24,9 @@ Entries name the failure that prompted the change. A harness that only records
 - **Guard and installer.** `lead-fable` joins `LEAD_TYPES` (write scope, team, budget
   clock, pause-path deny) and the core agent list. The lead status line's tier field
   now reads `high | xhigh | fable`.
+- **CI: the review-lane prune control failed on git 2.56.** Newer git reports an
+  unhooked worktree as `gitfile does not point to a valid repository`, not
+  `not a git repository`; the control accepts both. Test only.
 
 ## 3.10.1 — trial: the Director watches context size
 

@@ -54,7 +54,7 @@
  * always 0: the status lives in the header and STATUS lines.
  *
  * Configuration (env; flags win over env; orchestra.json "codex" key between):
- *   ORCHESTRA_CROSSPLAN_MODEL       model id (default "gpt-6-astra")
+ *   ORCHESTRA_CROSSPLAN_MODEL       model id (default "gpt-6.2-astra")
  *   ORCHESTRA_CROSSPLAN_EFFORT      reasoning effort, passed to codex as
  *                                    `-c model_reasoning_effort=<v>`
  *                                    (default "xhigh"; the skill offers xhigh and max)
@@ -1591,7 +1591,7 @@ function main() {
     CONFIG.model = codexCfg.crossplanModel.trim();
     CONFIG.modelSource = 'orchestra.json';
   } else {
-    CONFIG.model = 'gpt-6-astra';
+    CONFIG.model = 'gpt-6.2-astra';
     CONFIG.modelSource = 'default';
   }
 

@@ -502,7 +502,7 @@ function case12_scrubDeprecatedKeys() {
       execModel: 'gpt-5.6-terra',
       execEffort: 'medium',
       execLightModel: 'gpt-5.6-mini',
-      reviewModel: 'gpt-6-sol',
+      reviewModel: 'gpt-6.2-sol',
     },
   });
 
@@ -514,7 +514,7 @@ function case12_scrubDeprecatedKeys() {
     check('deprecated top-level key "' + key + '" removed', !(key in manifest), JSON.stringify(manifest));
   }
   check('unrelated custom key preserved', manifest.myCustomKey === 'keep-me', JSON.stringify(manifest));
-  check('codex block preserved minus its three deprecated keys', manifest.codex && manifest.codex.reviewModel === 'gpt-6-sol' && !('execModel' in manifest.codex) && !('execEffort' in manifest.codex) && !('execLightModel' in manifest.codex), JSON.stringify(manifest.codex));
+  check('codex block preserved minus its three deprecated keys', manifest.codex && manifest.codex.reviewModel === 'gpt-6.2-sol' && !('execModel' in manifest.codex) && !('execEffort' in manifest.codex) && !('execLightModel' in manifest.codex), JSON.stringify(manifest.codex));
   check('scrub is reported, one line per removed key', /scrubbed deprecated key "roster"/.test(out(r)) && /scrubbed deprecated key "codex\.execModel"/.test(out(r)), out(r));
 }
 

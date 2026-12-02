@@ -263,7 +263,7 @@ function mcpSession(opts) {
         LOCALAPPDATA: CLEAN_LOCALAPPDATA,
         ORCHESTRA_REVIEW_IDLE_MS: '0',
         ORCHESTRA_EXEC_IDLE_MS: '0',
-        ORCHESTRA_REVIEW_MODEL: 'gpt-6-sol',
+        ORCHESTRA_REVIEW_MODEL: 'gpt-6.2-sol',
         ORCHESTRA_CODEX_HELPER_SIBLINGS: '',
         ORCHESTRA_EXEC_ARGS: '',
         ORCHESTRA_REVIEW_ARGS: '',
@@ -517,7 +517,7 @@ async function case4b() {
   }, 180000));
   check(
     'profile principal reaches the runner and runs Astra at xhigh',
-    /profile: principal/.test(principal) && field(principal, 'MODEL') === 'gpt-6-astra' &&
+    /profile: principal/.test(principal) && field(principal, 'MODEL') === 'gpt-6.2-astra' &&
       /effort: xhigh/.test(principal),
     principal.split('\n')[0]
   );
@@ -565,18 +565,18 @@ async function case4b() {
   }, 180000));
   check(
     'profile heavy is the Sol rung',
-    /profile: heavy/.test(heavy) && field(heavy, 'MODEL') === 'gpt-6-sol',
+    /profile: heavy/.test(heavy) && field(heavy, 'MODEL') === 'gpt-6.2-sol',
     heavy.split('\n')[0]
   );
 
   // A display name still has to become an id; Astra joins Sol in that map.
   const named = resultText(await s.rpc('tools/call', {
     name: 'orchestra_exec',
-    arguments: { work_order: 'Report only.', profile: 'heavy', model: 'GPT-6 Astra', timeout_ms: 60000 },
+    arguments: { work_order: 'Report only.', profile: 'heavy', model: 'GPT-6.2 Astra', timeout_ms: 60000 },
   }, 180000));
   check(
-    'the roster display name "GPT-6 Astra" is sent to codex as gpt-6-astra',
-    field(named, 'MODEL') === 'gpt-6-astra',
+    'the roster display name "GPT-6.2 Astra" is sent to codex as gpt-6.2-astra',
+    field(named, 'MODEL') === 'gpt-6.2-astra',
     'MODEL: ' + field(named, 'MODEL')
   );
   const namedLuna = resultText(await s.rpc('tools/call', {

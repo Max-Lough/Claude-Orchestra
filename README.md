@@ -107,14 +107,14 @@ The guard applies the same positive-evidence rule independently: it reads the se
 | Bounded executor | `executor-bounded` | Sonnet 5.5, high (trial) | **the default for small logic fixes** whose done-criteria a named test can observe |
 | Executor | `executor` | Opus, medium | ordinary code (UI and netcode included) when Sol is not the executor lane; where an order goes when its route is in doubt |
 | Heavy executor | `executor-heavy` / `executor-heavy-xhigh` | Opus high / xhigh | the same model at more effort. `executor-heavy`: visual, VFX and port-build work, and hard orders. `executor-heavy-xhigh`: foundational plumbing and double bounces only |
-| Principal executor † | `executor-codex-principal` | GPT-6 Astra, xhigh | **the top rung of the default ladder** — exceptional orders: many coupled moving parts, an approach the plan cannot settle, or a second bounce at the Opus heavy tier |
+| Principal executor † | `executor-codex-principal` | GPT-6.2 Astra, xhigh | **the top rung of the default ladder** — exceptional orders: many coupled moving parts, an approach the plan cannot settle, or a second bounce at the Opus heavy tier |
 | Principal executor | `executor-principal` / `executor-principal-max` | Opus 5.5, xhigh / max | the same exceptional work on the Anthropic side; the top rung whenever the Astra rung is unavailable, or when you name it |
 | Fable executor ‡ | `executor-fable` / `executor-fable-xhigh` | Fable high / xhigh | the same exceptional work on Fable; user request only |
-| Sol executor †‡ | `executor-codex-heavy` | GPT-6 Sol, high | the cheaper cross-vendor executor: ordinary code and visual work under `executorEngine: "codex"`, otherwise user request only |
+| Sol executor †‡ | `executor-codex-heavy` | GPT-6.2 Sol, high | the cheaper cross-vendor executor: ordinary code and visual work under `executorEngine: "codex"`, otherwise user request only |
 | Luna executor †‡ | `executor-codex-luna` | GPT-6 Luna, xhigh | a lighter cross-vendor executor; user request only |
 | Reviewer | `reviewer` | Opus, fresh context | fallback review; primary review of Codex-authored work |
-| Sol reviewer † | `reviewer-codex` | GPT-6 Sol | default independent review of Claude-authored campaign work |
-| Cross-compare architects † | `architect-claude-xhigh`/`-max` / `architect-codex` | Fable / GPT-6 Astra (xhigh or max, matched) | independent plans, cross-critique, revision (`/cross-compare-plan`) |
+| Sol reviewer † | `reviewer-codex` | GPT-6.2 Sol | default independent review of Claude-authored campaign work |
+| Cross-compare architects † | `architect-claude-xhigh`/`-max` / `architect-codex` | Fable / GPT-6.2 Astra (xhigh or max, matched) | independent plans, cross-critique, revision (`/cross-compare-plan`) |
 | Plan synthesizer † | `plan-synthesizer` | Opus, fresh/blind | adjudicate revised plans without lane identity |
 
 ‡ **User request only** — never chosen by a routing rule. These run when you name them. `executorEngine: "codex"` is the durable form of that request for the Sol executor alone; the Fable and Luna executors run only when you name them.
@@ -128,7 +128,7 @@ Recon has two deliberately-routed tiers: `scout` (Haiku) for cheap *where/what* 
 The `codex` pack (`--packs codex`) is the harness's optional cross-vendor surface — everything that talks to OpenAI, in one bundle. Since 3.2.0 it is **not purely additive**: its Astra executor is the top rung of the default ladder, so installing or removing the pack changes where escalated work goes.
 
 - **Review is cross-family by default — the first goal of the review lane.** `reviewer-codex` (Sol) reviews Claude-authored campaign work; Codex-authored work (an Astra, Sol or Luna executor's order) goes to the fresh-context Opus `reviewer`, so author and reviewer always sit on different vendors — there is no `reviewEngine` switch to configure. The runners enforce it mechanically: the engine child runs with every MCP server in the Codex config disabled and the apps connector off (`codex.engineMcp`, default `strip`), and a verdict that names a Claude engine as its author is stamped `⚠ CROSS-FAMILY BREACH` rather than relayed as cross-family. Docs-only work is the exception — a prose-only diff routes to `reviewer` either way (see below).
-- **`executor-codex-principal` (GPT-6 Astra, xhigh) is the top rung of the default executor ladder** — not a side lane. `executor` → `executor-heavy` → Astra, one rung per double bounce, so escalation crosses the vendor line at the top. `executor-codex-heavy` (Sol, high) is the cheaper cross-vendor executor and `executor-codex-luna` (Luna, xhigh) a lighter one; both are **user request only**, except that `executorEngine: "codex"` routes ordinary code and visual work to Sol. See "Executor steering" below.
+- **`executor-codex-principal` (GPT-6.2 Astra, xhigh) is the top rung of the default executor ladder** — not a side lane. `executor` → `executor-heavy` → Astra, one rung per double bounce, so escalation crosses the vendor line at the top. `executor-codex-heavy` (Sol, high) is the cheaper cross-vendor executor and `executor-codex-luna` (Luna, xhigh) a lighter one; both are **user request only**, except that `executorEngine: "codex"` routes ordinary code and visual work to Sol. See "Executor steering" below.
 - **`/cross-compare-plan`** runs a two-architect planning session — a fresh-context Claude architect and the GPT lane (Astra, xhigh effort, read-only) draft independently from one shared brief, cross-critique, revise, and a blind Opus synthesizer merges the strongest final plan, with a default post-synthesis cross-family audit. See [`packs/codex/skills/cross-compare-plan/SKILL.md`](packs/codex/skills/cross-compare-plan/SKILL.md).
 - **Every Codex-lane order goes to a fresh engine.** An `orchestra_exec` call has no memory of any earlier round, so prior reports and findings must be pasted into the order, never referenced by round; a launcher started in a git worktree passes that directory as `cd`, since the runner otherwise can't see where the launcher is running.
 
@@ -221,12 +221,12 @@ Absence of the file means all defaults; unknown keys are preserved and ignored, 
 | `installedDeny` | `{file,entry}[]` | `[]` | Installer-owned `permissions.deny` entries. |
 | `userOwnedPermissions` | string[] | `[]` | User claims exempting an exact permission string from installer cleanup. |
 | `codex` | object | `{}` | Runner overrides below (requires the `codex` pack). |
-| `codex.reviewModel` | string | `"gpt-6-sol"` | Sol review model. |
+| `codex.reviewModel` | string | `"gpt-6.2-sol"` | Sol review model. |
 | `codex.reviewSandbox` | string | `"workspace-write"` | Codex sandbox for review. |
 | `codex.reviewTimeoutMs` | integer | `5400000` | Per-attempt review wall-clock cap. Sol reviews ran 12–39 minutes in the field ledger (20.7 min average over 78 runs), with 9–10 of those minutes spent on the cold worktree import every attempt. |
-| `codex.execHeavyModel` | string | `"gpt-6-sol"` | Heavy-rung model — the user-request-only Sol executor. |
+| `codex.execHeavyModel` | string | `"gpt-6.2-sol"` | Heavy-rung model — the user-request-only Sol executor. |
 | `codex.execHeavyEffort` | string | `"high"` | Heavy-rung reasoning effort. |
-| `codex.execPrincipalModel` | string | `"gpt-6-astra"` | Principal-rung model — the default ladder's top rung. |
+| `codex.execPrincipalModel` | string | `"gpt-6.2-astra"` | Principal-rung model — the default ladder's top rung. |
 | `codex.execPrincipalEffort` | string | `"xhigh"` | Principal-rung reasoning effort. Astra's ladder is `low`/`medium`/`high`/`xhigh`/`max` — it has no `none`. |
 | `codex.execLunaModel` | string | `"gpt-6-luna"` | Luna-rung model — the user-request-only Luna executor. |
 | `codex.execLunaEffort` | string | `"xhigh"` | Luna-rung reasoning effort. |
@@ -248,7 +248,7 @@ Absence of the file means all defaults; unknown keys are preserved and ignored, 
 | `codex.requireHelperSiblings` | boolean | `false` | Fail availability checks if a configured sibling is still missing. |
 | `codex.doNotRun` | string[] | `[]` | Commands forbidden to the review and execution runners. |
 | `codex.engineMcp` | string | `"strip"` | `strip` disables every MCP server in the user's Codex config (plus the apps connector) for the engine child in every lane; `inherit` leaves it alone. |
-| `codex.crossplanModel` | string | `"gpt-6-astra"` | GPT cross-compare architect model. |
+| `codex.crossplanModel` | string | `"gpt-6.2-astra"` | GPT cross-compare architect model. |
 | `codex.crossplanEffort` | string | `"xhigh"` | GPT architect reasoning effort. |
 | `codex.crossplanTimeoutMs` | integer | `3600000` | Wall-clock cap per cross-compare phase. |
 | `codex.crossplanWeb` | boolean | `true` | Permit web research in the GPT architect lane. |

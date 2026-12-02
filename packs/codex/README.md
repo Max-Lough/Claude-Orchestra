@@ -10,7 +10,7 @@ Without it, the harness is Claude-only: reviews run on the fresh-context Opus
 `reviewer`, and `/cross-compare-plan` does not exist.
 
 **This pack is no longer purely additive.** Since 3.2.0 its
-`executor-codex-principal` (GPT-6 Astra) is the top rung of the harness's
+`executor-codex-principal` (GPT-6.2 Astra) is the top rung of the harness's
 default executor ladder, so installing or removing the pack changes where
 escalated work goes. Without the pack the Opus principal rung is the top: principal orders go to
 `executor-principal` (Opus 5.5, xhigh), a double bounce at `executor-heavy-xhigh`
@@ -23,8 +23,8 @@ cross-compare still degrade to Claude-only exactly as before.
 | File | Role |
 |---|---|
 | `agents/reviewer-codex.md` | Thin Haiku launcher; calls the `orchestra_review` MCP tool once and relays the OpenAI verdict verbatim. The default independent reviewer for Claude-authored campaign work. Never reviews the code itself. |
-| `agents/executor-codex-principal.md` | **The top rung of the harness's default executor ladder.** Thin Haiku launcher; calls the `orchestra_exec` MCP tool once with `profile: "principal"` (OpenAI GPT-6 Astra, xhigh reasoning effort by default) and relays the report + tree audit verbatim. Exceptional orders only — many coupled moving parts, an approach the plan cannot settle, or a second bounce at the Opus heavy tier. Never edits anything itself. |
-| `agents/executor-codex-heavy.md` | The cheaper cross-vendor executor, **user request only** — reached when the user names it, or for ordinary code and visual work under `executorEngine: "codex"` (Director and leads alike). Same launcher shape with `profile: "heavy"` (OpenAI GPT-6 Sol, high reasoning effort by default). Never edits anything itself. |
+| `agents/executor-codex-principal.md` | **The top rung of the harness's default executor ladder.** Thin Haiku launcher; calls the `orchestra_exec` MCP tool once with `profile: "principal"` (OpenAI GPT-6.2 Astra, xhigh reasoning effort by default) and relays the report + tree audit verbatim. Exceptional orders only — many coupled moving parts, an approach the plan cannot settle, or a second bounce at the Opus heavy tier. Never edits anything itself. |
+| `agents/executor-codex-heavy.md` | The cheaper cross-vendor executor, **user request only** — reached when the user names it, or for ordinary code and visual work under `executorEngine: "codex"` (Director and leads alike). Same launcher shape with `profile: "heavy"` (OpenAI GPT-6.2 Sol, high reasoning effort by default). Never edits anything itself. |
 | `agents/executor-codex-luna.md` | A lighter cross-vendor executor, **user request only** — no routing rule reaches it, `executorEngine` does not select it, and nothing escalates or substitutes into it. Same launcher shape with `profile: "luna"` (OpenAI GPT-6 Luna, xhigh reasoning effort by default). Never edits anything itself. |
 | `agents/architect-codex.md` | Thin Haiku launcher for the `/cross-compare-plan` GPT lane; calls `orchestra_crossplan` once per phase and relays the document's provenance verbatim. Never drafts, critiques, or revises itself. |
 | `agents/architect-claude-xhigh.md` | The `/cross-compare-plan` Claude architect (Fable, fresh context, xhigh effort — the default tier) — drafts, critiques the rival plan, revises under critique, anonymously, within the brief's ground-truth scope. Both lanes always run one identical effort level. |
@@ -96,8 +96,8 @@ runner, reached in very different ways:
 
 | Launcher | `--profile` | Default engine | How an order reaches it |
 |---|---|---|---|
-| `executor-codex-principal` | `principal` | GPT-6 Astra, xhigh effort | **the default ladder's top rung** — `executor` → `executor-heavy` → here, one rung per double bounce. Exceptional orders only, declared at PLAN time |
-| `executor-codex-heavy` | `heavy` (the runner's default) | GPT-6 Sol, high effort | **user request only** — the user names it, or `executorEngine: "codex"` makes the Codex lane this project's executor lane, and then ordinary code and visual work start here (ORCHESTRA.md §2) |
+| `executor-codex-principal` | `principal` | GPT-6.2 Astra, xhigh effort | **the default ladder's top rung** — `executor` → `executor-heavy` → here, one rung per double bounce. Exceptional orders only, declared at PLAN time |
+| `executor-codex-heavy` | `heavy` (the runner's default) | GPT-6.2 Sol, high effort | **user request only** — the user names it, or `executorEngine: "codex"` makes the Codex lane this project's executor lane, and then ordinary code and visual work start here (ORCHESTRA.md §2) |
 | `executor-codex-luna` | `luna` | GPT-6 Luna, xhigh effort | **user request only** — the user names it. `executorEngine: "codex"` does not select it (that means Sol), no routing rule reaches it, and nothing escalates or substitutes into it |
 
 So the harness's escalation path crosses the vendor line at the top: a double
@@ -123,9 +123,9 @@ for both lanes). No engine selection needed: `/cross-compare-plan` dispatches
 all three roles itself, including the default post-synthesis audit — one extra
 GPT-lane critique of the finished `final-plan.md`.
 
-The Sol reviewer and the heavy executor rung default to `gpt-6-sol` at
+The Sol reviewer and the heavy executor rung default to `gpt-6.2-sol` at
 `high` effort. The principal executor rung and the GPT cross-compare architect
-default to `gpt-6-astra` at `xhigh` effort — Astra's ladder is
+default to `gpt-6.2-astra` at `xhigh` effort — Astra's ladder is
 `low|medium|high|xhigh|max` and has no `none` level. The user-request-only
 Luna executor rung defaults to `gpt-6-luna` at `xhigh` effort.
 
@@ -187,7 +187,7 @@ Environment variables override the file; explicit runner flags override both.
 {
   "codex": {
     "reviewTimeoutMs": 5400000,
-    "reviewModel": "gpt-6-sol",
+    "reviewModel": "gpt-6.2-sol",
     "reviewSandbox": "workspace-write",
     "helpersDir": "C:/tools/codex-helpers",
     "worktreeRoot": "C:/tmp/orchestra-review",
@@ -496,7 +496,7 @@ loudly when it does.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ORCHESTRA_REVIEW_MODEL` | `gpt-6-sol` | Pin the OpenAI review model; hard default, not "Codex's own default". |
+| `ORCHESTRA_REVIEW_MODEL` | `gpt-6.2-sol` | Pin the OpenAI review model; hard default, not "Codex's own default". |
 | `ORCHESTRA_REVIEW_SANDBOX` | `workspace-write` | Codex sandbox; `read-only` forbids writes but blocks most test runners. |
 | `ORCHESTRA_REVIEW_TIMEOUT_MS` | `5400000` | Wall-clock cap per attempt (90 min). See "Timeout budgets". |
 | `ORCHESTRA_REVIEW_IDLE_MS` | `1500` | Idle-precheck settle window; `0` disables. Live-tree reviews only. |
@@ -511,9 +511,9 @@ loudly when it does.
 | `ORCHESTRA_CODEX_HELPERS` | — | Helper-restore source directory. |
 | `ORCHESTRA_CODEX_HELPER_SIBLINGS` | Windows: `codex-command-runner.exe,codex-resources,codex-windows-sandbox-setup.exe`; none elsewhere | Comma-separated files the install must carry next to its executable. Empty string expects none. Overrides `helperSiblings` in project config, so a machine whose install legitimately differs needs no committed-config edit. |
 | `ORCHESTRA_REVIEW_ARGS` | — | Extra args appended to `codex exec`. |
-| `ORCHESTRA_EXEC_HEAVY_MODEL` | `gpt-6-sol` | Heavy-rung execution model (`codex.execHeavyModel`). The key keeps the name it shipped with. |
+| `ORCHESTRA_EXEC_HEAVY_MODEL` | `gpt-6.2-sol` | Heavy-rung execution model (`codex.execHeavyModel`). The key keeps the name it shipped with. |
 | `ORCHESTRA_EXEC_HEAVY_EFFORT` | `high` | Heavy-rung reasoning effort (`codex.execHeavyEffort`), sent as `-c model_reasoning_effort=`. |
-| `ORCHESTRA_EXEC_PRINCIPAL_MODEL` | `gpt-6-astra` | Principal-rung execution model (`codex.execPrincipalModel`). Read only when the run selects `--profile principal`. |
+| `ORCHESTRA_EXEC_PRINCIPAL_MODEL` | `gpt-6.2-astra` | Principal-rung execution model (`codex.execPrincipalModel`). Read only when the run selects `--profile principal`. |
 | `ORCHESTRA_EXEC_PRINCIPAL_EFFORT` | `xhigh` | Principal-rung reasoning effort (`codex.execPrincipalEffort`), sent as `-c model_reasoning_effort=`. |
 | `ORCHESTRA_EXEC_LUNA_MODEL` | `gpt-6-luna` | Luna-rung execution model (`codex.execLunaModel`). Read only when the run selects `--profile luna`. |
 | `ORCHESTRA_EXEC_LUNA_EFFORT` | `xhigh` | Luna-rung reasoning effort (`codex.execLunaEffort`), sent as `-c model_reasoning_effort=`. |
@@ -528,7 +528,7 @@ loudly when it does.
 | `ORCHESTRA_CROSSPLAN_KILL_SURVIVORS` | `1` | Same for the cross-compare lane (`codex.crossplanKillSurvivors`). |
 | `ORCHESTRA_JOBRUN` | — | `off` disables process supervision entirely in **all three lanes** — no kill group, no census. Every report header says so; it is never a default. |
 | `CODEX_BIN` | `codex` | Codex executable path (shared by all runners). |
-| `ORCHESTRA_CROSSPLAN_MODEL` | `gpt-6-astra` | Cross-compare GPT-architect model (`codex.crossplanModel`; also the skill's `model=`). |
+| `ORCHESTRA_CROSSPLAN_MODEL` | `gpt-6.2-astra` | Cross-compare GPT-architect model (`codex.crossplanModel`; also the skill's `model=`). |
 | `ORCHESTRA_CROSSPLAN_EFFORT` | `xhigh` | Cross-compare GPT-architect reasoning effort (`codex.crossplanEffort`), sent as `-c model_reasoning_effort=`. The skill's `effort=` overrides per session and routes the Claude lane to the matching tier. |
 | `ORCHESTRA_CROSSPLAN_TIMEOUT_MS` | `3600000` | Wall-clock cap per cross-compare phase (`codex.crossplanTimeoutMs`; also `--timeout-ms`). |
 | `ORCHESTRA_CROSSPLAN_WEB` | `1` | GPT-lane web search, sent as `-c tools.web_search=true` (`codex.crossplanWeb`; also `--no-web`; flag > env > config > default). On by default so both lanes carry the same research capability; whether either lane USES it is governed by the brief's GROUND TRUTH grant. The provenance header prints the setting. |

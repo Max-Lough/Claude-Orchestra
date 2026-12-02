@@ -212,7 +212,7 @@ function case1() {
     'CWD: ' + field(out, 'CWD'));
   check(
     'the default model is Sol',
-    field(out, 'MODEL') === 'gpt-6-sol' && /model: gpt-6-sol \(default\)/.test(out),
+    field(out, 'MODEL') === 'gpt-6.2-sol' && /model: gpt-6.2-sol \(default\)/.test(out),
     'MODEL: ' + field(out, 'MODEL') + ' — ' + out.split('\n')[0]
   );
   check(
@@ -267,13 +267,13 @@ function case2() {
   section('2. Explicit override precedence for model and effort: flag > env > config > default');
   const fx = makeRepo();
   writeProjectConfig(fx, {
-    codex: { execHeavyModel: 'gpt-6-sol-pinned', execTimeoutMs: 1234567 },
+    codex: { execHeavyModel: 'gpt-6.2-sol-pinned', execTimeoutMs: 1234567 },
   });
   const cfg = runExec(fx, []);
   check(
     'orchestra.json (codex.execHeavyModel) supplies the model and is credited',
-    field(cfg.stdout || '', 'MODEL') === 'gpt-6-sol-pinned' &&
-      /model: gpt-6-sol-pinned \(orchestra\.json\)/.test(cfg.stdout || ''),
+    field(cfg.stdout || '', 'MODEL') === 'gpt-6.2-sol-pinned' &&
+      /model: gpt-6.2-sol-pinned \(orchestra\.json\)/.test(cfg.stdout || ''),
     (cfg.stdout || '').split('\n')[0]
   );
   check(
@@ -328,8 +328,8 @@ function case2() {
   const tout = tiered.stdout || '';
   check(
     '--tier is rejected as an unknown flag: does not select a model of its own',
-    field(tout, 'MODEL') === 'gpt-6-sol-pinned' &&
-      /model: gpt-6-sol-pinned \(orchestra\.json\)/.test(tout.split('\n')[0]),
+    field(tout, 'MODEL') === 'gpt-6.2-sol-pinned' &&
+      /model: gpt-6.2-sol-pinned \(orchestra\.json\)/.test(tout.split('\n')[0]),
     'MODEL: ' + field(tout, 'MODEL') + ' — ' + tout.split('\n')[0]
   );
   check(
@@ -926,17 +926,17 @@ function case18() {
   const dflt = runExec(fx, []);
   check(
     'no --profile is the heavy rung, unchanged: Sol at high effort',
-    field(dflt.stdout || '', 'MODEL') === 'gpt-6-sol' &&
-      /profile: heavy, model: gpt-6-sol \(default\), effort: high/.test(dflt.stdout || ''),
+    field(dflt.stdout || '', 'MODEL') === 'gpt-6.2-sol' &&
+      /profile: heavy, model: gpt-6.2-sol \(default\), effort: high/.test(dflt.stdout || ''),
     (dflt.stdout || '').split('\n')[0]
   );
 
   const principal = runExec(fx, ['--profile', 'principal']);
   const pout = principal.stdout || '';
   check(
-    '--profile principal is GPT-6 Astra at xhigh effort',
-    field(pout, 'MODEL') === 'gpt-6-astra' &&
-      /profile: principal, model: gpt-6-astra \(default\), effort: xhigh/.test(pout),
+    '--profile principal is GPT-6.2 Astra at xhigh effort',
+    field(pout, 'MODEL') === 'gpt-6.2-astra' &&
+      /profile: principal, model: gpt-6.2-astra \(default\), effort: xhigh/.test(pout),
     pout.split('\n')[0]
   );
   check(
@@ -965,7 +965,7 @@ function case18() {
   const heavyKeysOnPrincipal = runExec(pinnedHeavy, ['--profile', 'principal']);
   check(
     'codex.execHeavyModel/Effort do not leak into the principal rung',
-    field(heavyKeysOnPrincipal.stdout || '', 'MODEL') === 'gpt-6-astra' &&
+    field(heavyKeysOnPrincipal.stdout || '', 'MODEL') === 'gpt-6.2-astra' &&
       /effort: xhigh/.test((heavyKeysOnPrincipal.stdout || '').split('\n')[0]),
     (heavyKeysOnPrincipal.stdout || '').split('\n')[0]
   );
@@ -977,7 +977,7 @@ function case18() {
   const principalKeysOnHeavy = runExec(pinnedPrincipal, []);
   check(
     'codex.execPrincipalModel/Effort do not leak into the heavy rung',
-    field(principalKeysOnHeavy.stdout || '', 'MODEL') === 'gpt-6-sol' &&
+    field(principalKeysOnHeavy.stdout || '', 'MODEL') === 'gpt-6.2-sol' &&
       /effort: high/.test((principalKeysOnHeavy.stdout || '').split('\n')[0]),
     (principalKeysOnHeavy.stdout || '').split('\n')[0]
   );
@@ -995,7 +995,7 @@ function case18() {
   });
   check(
     'ORCHESTRA_EXEC_HEAVY_MODEL does not reach the principal rung',
-    field(envCross.stdout || '', 'MODEL') === 'gpt-6-astra',
+    field(envCross.stdout || '', 'MODEL') === 'gpt-6.2-astra',
     (envCross.stdout || '').split('\n')[0]
   );
   const envPrincipal = runExec(fx, ['--profile', 'principal'], {
@@ -1011,7 +1011,7 @@ function case18() {
   const envOnHeavy = runExec(fx, [], { ORCHESTRA_EXEC_PRINCIPAL_MODEL: 'astra-from-env' });
   check(
     'ORCHESTRA_EXEC_PRINCIPAL_MODEL does not reach the heavy rung',
-    field(envOnHeavy.stdout || '', 'MODEL') === 'gpt-6-sol',
+    field(envOnHeavy.stdout || '', 'MODEL') === 'gpt-6.2-sol',
     (envOnHeavy.stdout || '').split('\n')[0]
   );
 
@@ -1022,7 +1022,7 @@ function case18() {
   const bout = bogus.stdout || '';
   check(
     'an unknown --profile falls back to heavy rather than inventing an engine',
-    field(bout, 'MODEL') === 'gpt-6-sol' && /profile: heavy/.test(bout),
+    field(bout, 'MODEL') === 'gpt-6.2-sol' && /profile: heavy/.test(bout),
     bout.split('\n')[0]
   );
   check(
@@ -1048,7 +1048,7 @@ function case18() {
   // so a pin and a dropped field never look the same from the header.
   check(
     'a principal launch on a non-default model gets a PREFLIGHT note naming the pin',
-    /PREFLIGHT: profile principal is running model "gpt-6-flag" \(flag\), not its default gpt-6-astra/.test(fopOut),
+    /PREFLIGHT: profile principal is running model "gpt-6-flag" \(flag\), not its default gpt-6.2-astra/.test(fopOut),
     (fopOut.match(/^PREFLIGHT:.*$/gm) || []).join(' | ')
   );
   check(
@@ -1898,27 +1898,27 @@ function case26() {
   const lunaKeysOnHeavy = runExec(cfgFx, []);
   check(
     'codex.execLunaModel/Effort do not leak into the heavy rung (no --profile is still Sol)',
-    field(lunaKeysOnHeavy.stdout || '', 'MODEL') === 'gpt-6-sol' &&
-      /profile: heavy, model: gpt-6-sol \(default\), effort: high/.test(lunaKeysOnHeavy.stdout || ''),
+    field(lunaKeysOnHeavy.stdout || '', 'MODEL') === 'gpt-6.2-sol' &&
+      /profile: heavy, model: gpt-6.2-sol \(default\), effort: high/.test(lunaKeysOnHeavy.stdout || ''),
     (lunaKeysOnHeavy.stdout || '').split('\n')[0]
   );
   const lunaKeysOnPrincipal = runExec(cfgFx, ['--profile', 'principal']);
   check(
     'codex.execLunaModel/Effort do not leak into the principal rung',
-    field(lunaKeysOnPrincipal.stdout || '', 'MODEL') === 'gpt-6-astra' &&
+    field(lunaKeysOnPrincipal.stdout || '', 'MODEL') === 'gpt-6.2-astra' &&
       /effort: xhigh/.test((lunaKeysOnPrincipal.stdout || '').split('\n')[0]),
     (lunaKeysOnPrincipal.stdout || '').split('\n')[0]
   );
   const lunaEnvOnHeavy = runExec(fx, [], { ORCHESTRA_EXEC_LUNA_MODEL: 'luna-from-env' });
   check(
     'ORCHESTRA_EXEC_LUNA_MODEL does not reach the heavy rung',
-    field(lunaEnvOnHeavy.stdout || '', 'MODEL') === 'gpt-6-sol',
+    field(lunaEnvOnHeavy.stdout || '', 'MODEL') === 'gpt-6.2-sol',
     (lunaEnvOnHeavy.stdout || '').split('\n')[0]
   );
   const lunaEnvOnPrincipal = runExec(fx, ['--profile', 'principal'], { ORCHESTRA_EXEC_LUNA_MODEL: 'luna-from-env' });
   check(
     'ORCHESTRA_EXEC_LUNA_MODEL does not reach the principal rung',
-    field(lunaEnvOnPrincipal.stdout || '', 'MODEL') === 'gpt-6-astra',
+    field(lunaEnvOnPrincipal.stdout || '', 'MODEL') === 'gpt-6.2-astra',
     (lunaEnvOnPrincipal.stdout || '').split('\n')[0]
   );
 
@@ -1943,7 +1943,7 @@ function case26() {
   const known = runExec(fx, ['--profile', 'moon']);
   check(
     'an unknown --profile still falls back to heavy (never luna) and lists luna as known',
-    field(known.stdout || '', 'MODEL') === 'gpt-6-sol' &&
+    field(known.stdout || '', 'MODEL') === 'gpt-6.2-sol' &&
       /known profiles: heavy, principal, luna/.test(known.stdout || ''),
     (known.stdout || '').match(/^PREFLIGHT:.*$/m) || ['no PREFLIGHT line']
   );
@@ -2017,7 +2017,7 @@ function case21() {
   fs.mkdirSync(codexHome, { recursive: true });
   fs.writeFileSync(
     path.join(codexHome, 'config.toml'),
-    'model = "gpt-6-sol"\n\n[mcp_servers.alpha]\ncommand = "node"\n\n' +
+    'model = "gpt-6.2-sol"\n\n[mcp_servers.alpha]\ncommand = "node"\n\n' +
       '[mcp_servers.beta.env]\nX = "1"\n\n[mcp_servers."odd name"]\ncommand = "node"\n'
   );
   const r = runExec(fx, [], { GIT_CONFIG_GLOBAL: globalCfg, CODEX_HOME: codexHome });

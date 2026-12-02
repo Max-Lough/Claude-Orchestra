@@ -156,14 +156,16 @@ function transportError(id, lines) {
 
 /* --------------------------------------------------- model/effort ids -- */
 
-// A caller may pass a ROSTER display name ("GPT-6 Sol"); the Codex CLI
-// wants the model id ("gpt-6-sol"). Shakedown 2026-09-02 (PL-18 root
+// A caller may pass a ROSTER display name ("GPT-6.2 Sol"); the Codex CLI
+// wants the model id ("gpt-6.2-sol"). Shakedown 2026-09-02 (PL-18 root
 // cause, corrected): forwarding a display name verbatim as `--model` made
 // Codex answer 400 with an entitlement-shaped message for what was actually
 // a name-shape defect. Anything already id-shaped passes through unchanged;
 // unknown display names fall back to lower-case with spaces hyphenated,
 // which is the id convention for every OpenAI model name.
 const CODEX_MODEL_IDS = {
+  'gpt-6.2 sol': 'gpt-6.2-sol',
+  'gpt-6.2 astra': 'gpt-6.2-astra',
   'gpt-6 sol': 'gpt-6-sol',
   'gpt-6 astra': 'gpt-6-astra',
   'gpt-6 luna': 'gpt-6-luna',
@@ -607,7 +609,7 @@ const TOOLS = [
       'returns the full report verbatim — header, STATUS line, report body, TREE AUDIT, REPORT INTEGRITY. ' +
       'Execution is deliberately NEVER auto-retried (a half-dead engine may have half-edited the tree): call ' +
       'this ONCE per work order and relay a STATUS: EXEC_UNAVAILABLE as-is. Three rungs, chosen by `profile`: ' +
-      '"heavy" (default, GPT-6 Sol at high effort), "principal" (GPT-6 Astra at xhigh effort) and "luna" ' +
+      '"heavy" (default, GPT-6.2 Sol at high effort), "principal" (GPT-6.2 Astra at xhigh effort) and "luna" ' +
       '(GPT-6 Luna at xhigh effort, user request only). All are exceptional-order executors, never routine ' +
       'work; which rung a launcher passes is fixed by which launcher ' +
       'it is, and model/effort overrides are for an explicit exceptional order, never a launcher\'s own judgment.',
@@ -615,7 +617,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         work_order: { type: 'string', description: 'The FULL execution work order — goal, scope, constraints, context, verification expectations — verbatim.' },
-        profile: { type: 'string', enum: ['heavy', 'principal', 'luna'], description: 'REQUIRED. Which Codex executor rung runs the order: "heavy" is GPT-6 Sol at high effort; "principal" is GPT-6 Astra at xhigh effort; "luna" is GPT-6 Luna at xhigh effort (user request only). Each launcher passes its own rung and never chooses between them. A call without it is refused before any runner launches — there is no default rung.' },
+        profile: { type: 'string', enum: ['heavy', 'principal', 'luna'], description: 'REQUIRED. Which Codex executor rung runs the order: "heavy" is GPT-6.2 Sol at high effort; "principal" is GPT-6.2 Astra at xhigh effort; "luna" is GPT-6 Luna at xhigh effort (user request only). Each launcher passes its own rung and never chooses between them. A call without it is refused before any runner launches — there is no default rung.' },
         timeout_ms: { type: 'number', description: 'Wall-clock cap, only when the order names one. Default 7200000 (two hours) — an exec order runs the project\'s verification, so budget a build plus a suite on top of the model\'s own thinking, and this lane is never auto-retried. Never pass a smaller value to hurry an order along.' },
         forbid: { type: 'array', items: { type: 'string' }, description: 'Specific commands the executor must not run.' },
         cd: { type: 'string', description: 'Directory the engine executes in. Pass the isolated worktree the order names, or your own working directory whenever you were launched inside a worktree (the runner cannot see where you are: without cd it runs in the main checkout). Omit only when you are in the main checkout.' },
@@ -643,8 +645,8 @@ const TOOLS = [
       const profile = typeof a.profile === 'string' ? a.profile.trim().toLowerCase() : '';
       if (profile !== 'heavy' && profile !== 'principal' && profile !== 'luna') {
         transportError(id, [
-          'orchestra_exec refused the call: `profile` is required and must be "heavy" (GPT-6 Sol, ' +
-            'high), "principal" (GPT-6 Astra, xhigh) or "luna" (GPT-6 Luna, xhigh); received ' +
+          'orchestra_exec refused the call: `profile` is required and must be "heavy" (GPT-6.2 Sol, ' +
+            'high), "principal" (GPT-6.2 Astra, xhigh) or "luna" (GPT-6 Luna, xhigh); received ' +
             (a.profile === undefined ? 'nothing' : JSON.stringify(String(a.profile)).slice(0, 80)) + '.',
           'The runner never launched, no engine ran, and the tree was not touched. Re-issue the same ' +
             'call once with the rung your launcher definition names.',
@@ -696,7 +698,7 @@ const TOOLS = [
         rival_plan_path: { type: 'string', description: 'The rival architect\'s plan file under critique. Required for critique only.' },
         critique_path: { type: 'string', description: 'The critique this architect\'s plan received. Required for revise only.' },
         effort: { type: 'string', description: 'Reasoning effort, only when the order names one (default xhigh).' },
-        model: { type: 'string', description: 'Model id, only when the order names one (default gpt-6-astra).' },
+        model: { type: 'string', description: 'Model id, only when the order names one (default gpt-6.2-astra).' },
         timeout_ms: { type: 'number', description: 'Wall-clock cap, only when the order names one (default 3600000).' },
         preserve_survivors: { type: 'boolean', description: 'Leave processes the engine started running instead of killing them when the run ends. Default false: the runner reaps them, and every report carries a PROCESS CENSUS block either way. Pass true ONLY when the order explicitly says it starts a long-lived service that must survive the run — never on your own judgment, because the orphans then become somebody else\'s to find.' },
       },

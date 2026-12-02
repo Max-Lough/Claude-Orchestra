@@ -36,14 +36,14 @@ not change session identity.
 | Bounded executor | `executor-bounded` | Sonnet 5.5, high (trial) | **the default for small logic fixes** whose done-criteria a named test can observe: the order names the checks that prove it, and those checks can observe whether the change is right |
 | Executor | `executor` | Opus, medium | ordinary code (UI and netcode included) when Sol is not the executor lane; where an order goes when its route is in doubt |
 | Heavy executor | `executor-heavy` / `executor-heavy-xhigh` | Opus high / xhigh | the same model at more effort. `executor-heavy`: visual, VFX and port-build work, and hard orders. `executor-heavy-xhigh`: reserved (below) |
-| Principal executor † | `executor-codex-principal` | GPT-6 Astra, xhigh | **the top rung of the default ladder** — exceptional orders: many coupled moving parts, an approach the plan cannot settle, or a second bounce at the Opus heavy tier |
+| Principal executor † | `executor-codex-principal` | GPT-6.2 Astra, xhigh | **the top rung of the default ladder** — exceptional orders: many coupled moving parts, an approach the plan cannot settle, or a second bounce at the Opus heavy tier |
 | Principal executor | `executor-principal` / `executor-principal-max` | Opus 5.5, xhigh / max | same exceptional work, on the Anthropic side; the top rung whenever the Astra rung is unavailable, or when the user names it |
 | Fable executor ‡ | `executor-fable` / `executor-fable-xhigh` | Fable high / xhigh | same exceptional work, on Fable; reached only on user request |
-| Sol executor †‡ | `executor-codex-heavy` | GPT-6 Sol, high | the cheaper cross-vendor executor: ordinary code and visual work under `executorEngine: "codex"`, otherwise user request only |
+| Sol executor †‡ | `executor-codex-heavy` | GPT-6.2 Sol, high | the cheaper cross-vendor executor: ordinary code and visual work under `executorEngine: "codex"`, otherwise user request only |
 | Luna executor †‡ | `executor-codex-luna` | GPT-6 Luna, xhigh | a lighter cross-vendor executor; reached only on user request |
 | Reviewer | `reviewer` | Opus, fresh context | fallback review; primary review of Codex-authored work |
-| Sol reviewer † | `reviewer-codex` | GPT-6 Sol | default independent review of Claude-authored campaign work |
-| Cross-compare architects † | `architect-claude-xhigh`/`-max` / `architect-codex` | Fable / GPT-6 Astra (xhigh or max, matched) | independent plans, cross-critique, revision (`/cross-compare-plan`) |
+| Sol reviewer † | `reviewer-codex` | GPT-6.2 Sol | default independent review of Claude-authored campaign work |
+| Cross-compare architects † | `architect-claude-xhigh`/`-max` / `architect-codex` | Fable / GPT-6.2 Astra (xhigh or max, matched) | independent plans, cross-critique, revision (`/cross-compare-plan`) |
 | Plan synthesizer † | `plan-synthesizer` | Opus, fresh/blind | adjudicate revised plans without lane identity |
 
 ‡ **User request only.** These are never chosen by a routing rule: they run when the user names them. `executorEngine: "codex"` is the durable form of that request for the Sol executor alone (§2); it never selects a Fable or Luna executor.

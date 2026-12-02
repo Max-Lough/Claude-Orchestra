@@ -9,6 +9,16 @@ touches.
 Entries name the failure that prompted the change. A harness that only records
 *what* it changed teaches nobody why the old way looked reasonable.
 
+## 3.11.1 — leads are out of trial
+
+- **The trial was approved, but the leads were still labelled TRIAL.** The owner
+  approved the team-leads trial on 2026-12-01. The `lead`, `lead-xhigh` and
+  `lead-fable` descriptions, the company tables in ORCHESTRA.md and the README, the
+  §2 Leads paragraph and the README's Leads heading drop the label. The executor
+  routing trial (`executor-mechanical-haiku`, `executor-bounded`, routing by order
+  kind) is separate and keeps its label until its post-Early-Access re-evaluation.
+  Docs only; no behaviour changes.
+
 ## 3.11.0 — trial: a Fable lead on user request
 
 **Merged to `main` with 3.10.1** after the owner approved the team-leads trial.

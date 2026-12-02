@@ -1,6 +1,6 @@
 ---
 name: lead-fable
-description: Orchestra team lead on Fable (TRIAL — Fable, high effort). USER REQUEST ONLY — the Director charters this tier only when the user names it (for this charter, or durably for the session); no routing rule, escalation or re-charter reaches it on the Director's own judgment. A mini-director for one chartered sub-goal. It plans the charter's work orders, routes executors, runs scouts and cross-family reviews, drives fix rounds, and returns a short report. It never edits code - every change goes to an executor. Launched only by the Director with a LEAD CHARTER, in interactive sessions. Identical law to lead; ordinary sub-goals go there.
+description: Orchestra team lead on Fable (high effort). USER REQUEST ONLY — the Director charters this tier only when the user names it (for this charter, or durably for the session); no routing rule, escalation or re-charter reaches it on the Director's own judgment. A mini-director for one chartered sub-goal. It plans the charter's work orders, routes executors, runs scouts and cross-family reviews, drives fix rounds, and returns a short report. It never edits code - every change goes to an executor. Launched only by the Director with a LEAD CHARTER, in interactive sessions. Identical law to lead; ordinary sub-goals go there.
 tools: Agent, Read, Write, Edit, SendMessage
 model: fable
 effort: high

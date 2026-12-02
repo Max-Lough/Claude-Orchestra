@@ -1583,7 +1583,7 @@ function case19() {
     escalateRule.includes('or `executor-principal-max` when the Astra rung is unavailable'),
     escalateRule.slice(0, 400)
   );
-  // Leads (3.9.0 trial): two Opus tiers, one law. Pins the frontmatter the
+  // Leads (3.9.0; trial approved 2026-12-01): Opus and Fable tiers, one law. Pins the frontmatter the
   // platform acts on (tools, model, effort, maxTurns), the clauses WO-0
   // forced (no report while a reply is outstanding), the 3.9.1 schema rule
   // (never set run_in_background, model or effort), the report and status shapes the Director reads, and the
@@ -1694,7 +1694,7 @@ function case19() {
   check('lead returns CHECKPOINT on a budget-clock denial and after a maxTurns stop',
     /"lead budget crossed": return STATUS: CHECKPOINT with TRIGGER: budget clock/.test(leadDoc) &&
       /STATUS: CHECKPOINT with TRIGGER: maxTurns/.test(leadDoc), 'a checkpoint trigger is missing');
-  const leadsPara = (protocol.match(/^\*\*Leads \(trial[\s\S]*?(?=\n\n)/m) || [''])[0];
+  const leadsPara = (protocol.match(/^\*\*Leads \(interactive[\s\S]*?(?=\n\n)/m) || [''])[0];
   for (const [name, phrase] of [
     ['the threshold', 'A sub-goal of three or more work orders, or one that needs its own review cycle'],
     ['flat direction below it', 'Below that threshold, direct flat as above.'],

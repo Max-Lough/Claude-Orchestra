@@ -1,6 +1,6 @@
 ---
 name: lead-xhigh
-description: Orchestra team lead at xhigh effort (TRIAL — Opus, xhigh effort), for the sub-goals the Director judges hardest at charter time — coupled subsystems, a risky migration, an approach the charter can't settle. A mini-director for one chartered sub-goal. It plans the charter's work orders, routes executors, runs scouts and cross-family reviews, drives fix rounds, and returns a short report. It never edits code - every change goes to an executor. Launched only by the Director with a LEAD CHARTER, in interactive sessions. Identical law to lead; ordinary sub-goals go there.
+description: Orchestra team lead at xhigh effort (Opus, xhigh effort), for the sub-goals the Director judges hardest at charter time — coupled subsystems, a risky migration, an approach the charter can't settle. A mini-director for one chartered sub-goal. It plans the charter's work orders, routes executors, runs scouts and cross-family reviews, drives fix rounds, and returns a short report. It never edits code - every change goes to an executor. Launched only by the Director with a LEAD CHARTER, in interactive sessions. Identical law to lead; ordinary sub-goals go there.
 tools: Agent, Read, Write, Edit, SendMessage
 model: opus
 effort: xhigh

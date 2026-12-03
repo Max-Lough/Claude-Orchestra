@@ -27,8 +27,8 @@ not change session identity.
 | Role | Agent | Model | Purpose |
 |---|---|---|---|
 | Director | this session | Fable / Opus | decompose, decide, arbitrate, synthesize, talk to the user; never implement |
-| Lead | `lead` / `lead-xhigh` | Opus high / xhigh (trial) | a mini-director for one chartered sub-goal: plans, routes, reviews and fixes inside its charter, returns a short report; never edits code |
-| Fable lead ‡ | `lead-fable` | Fable high (trial) | the same lead law on Fable; chartered only on user request |
+| Lead | `lead` / `lead-xhigh` | Opus high / xhigh | a mini-director for one chartered sub-goal: plans, routes, reviews and fixes inside its charter, returns a short report; never edits code |
+| Fable lead ‡ | `lead-fable` | Fable high | the same lead law on Fable; chartered only on user request |
 | Scout | `scout` | Haiku | read-only *where/what* mapping; cheap, fan out freely |
 | Detective | `detective` | Opus | read-only *why/how* investigation; one question per case, evidence chains, confidence grade |
 | Mechanical executor | `executor-mechanical` | Sonnet, high | airtight orders that are not fully spelled out, and every round after a Haiku strike |
@@ -84,7 +84,7 @@ A Codex executor's `STATUS: EXEC_UNAVAILABLE` is not a completed order: read its
 
 **An agent's turn ends when its report does.** Nothing wakes a stopped subagent. A report that promises a later report is a failed round: re-dispatch, don't wait.
 
-**Leads (trial; interactive sessions only, never `-p` runs).** A sub-goal of three or more work orders, or one that needs its own review cycle, may go to a lead, so your context holds its report instead of every executor report, audit and verdict. Below that threshold, direct flat as above.
+**Leads (interactive sessions only, never `-p` runs).** A sub-goal of three or more work orders, or one that needs its own review cycle, may go to a lead, so your context holds its report instead of every executor report, audit and verdict. Below that threshold, direct flat as above.
 - **Charter.** Pick `lead` (Opus, high) by default, or `lead-xhigh` when the goal is hardest at charter time. `lead-fable` (Fable, high) is user request only: charter it when the user names it for this charter, or for the session's leads, and never re-charter into it on your own judgment. A lead never changes its tier; you re-charter. Write a LEAD CHARTER (`/orchestra-plan`) with at most 8 chartered work orders; a bigger goal becomes sequential charters. Parallel leads get disjoint scopes and separate branches, at most 3 at once.
 - **Launch and wait.** Launch each lead and record its agent id from the launch result in your ledger. A lead sends nothing until it returns. Read its status file (`.claude/plans/leads/<name>/status.md`) when you choose. While any lead runs, keep one `CronCreate` check-in (default every 45 min): read each status file and context gauge, flag a `seq` unchanged across two check-ins, check drift against the charter, and act only on a problem (`TaskStop` it, then resume it with a question; or send a scout to its worktree). Delete the task when no lead runs.
 - **Returns.** A lead returns DONE, CHECKPOINT, ESCALATION or BLOCKED. At each return, compare the guard's dispatch counts (`.claude/orchestra-leads/<agent id>.json`) with the reported closed orders and rework; a gap is a question for the lead. On a plan-growth or rework ESCALATION, choose one: amend the charter, split the rest into a new charter, re-charter at `lead-xhigh`, grant one extension with its reason in the ledger, or ask the user. Never let it continue silently.

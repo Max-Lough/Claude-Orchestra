@@ -98,8 +98,8 @@ The guard applies the same positive-evidence rule independently: it reads the se
 | Role | Agent | Model | Purpose |
 |---|---|---|---|
 | Director | this session | Fable / Opus | decompose, decide, arbitrate, synthesize, talk to the user; never implement |
-| Lead | `lead` / `lead-xhigh` | Opus high / xhigh (trial) | a mini-director for one chartered sub-goal: plans, routes, reviews and fixes inside its charter, returns a short report; never edits code |
-| Fable lead ‡ | `lead-fable` | Fable high (trial) | the same lead law on Fable; chartered only on user request |
+| Lead | `lead` / `lead-xhigh` | Opus high / xhigh | a mini-director for one chartered sub-goal: plans, routes, reviews and fixes inside its charter, returns a short report; never edits code |
+| Fable lead ‡ | `lead-fable` | Fable high | the same lead law on Fable; chartered only on user request |
 | Scout | `scout` | Haiku | read-only *where/what* mapping; cheap, fan out freely |
 | Detective | `detective` | Opus | read-only *why/how* investigation; one question per case, evidence chains, confidence grade |
 | Mechanical executor | `executor-mechanical` | Sonnet, high | airtight orders that are not fully spelled out, and every round after a Haiku strike |
@@ -158,7 +158,7 @@ Routing follows the author's vendor: Claude-authored work goes to `reviewer-code
 
 Then it runs `reviewer` in fresh context, repeats the alarm in the campaign's final REPORT with the fallback verdict and commands actually run, and never describes the campaign as Sol-reviewed. `reviewer`'s own fallback verdict opens with `⚠ CROSS-FAMILY REVIEW FALLBACK — Sol did not review this campaign; this is a fresh-context Anthropic fallback.` This is why `orchestra_doctor` runs once at INTAKE when the pack is installed — so an unavailable Sol lane surfaces at the start of a campaign, not its end. Full text: `ORCHESTRA.md` §5.
 
-## Leads (trial, 3.9.0)
+## Leads
 
 A long campaign fills the Director's context with every executor report, scout audit and review verdict. A **lead** takes one large sub-goal off its hands: an Opus mini-director that plans the work orders, routes executors, runs scouts and cross-family reviews, drives fix rounds, and returns a report of about 25 lines. The Director keeps the end goal, watches for drift and runaway work, and integrates.
 

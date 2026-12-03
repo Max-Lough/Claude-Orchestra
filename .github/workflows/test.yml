@@ -36,7 +36,10 @@ jobs:
   codex-lanes:
     name: codex lanes · ${{ matrix.os }} · node ${{ matrix.node }}${{ matrix.advisory && ' · advisory' || '' }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    # 20, not 10 (2026-12-02): green Windows jobs ran 8-10 minutes, and PR #52
+    # lost two of them to the cap mid-guard-suite with no test failing. The cap
+    # is a hang backstop, not a speed target.
+    timeout-minutes: 20
     # Advisory jobs report but never fail the workflow or block a merge.
     continue-on-error: ${{ matrix.advisory }}
     strategy:

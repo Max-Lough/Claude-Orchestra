@@ -7,7 +7,7 @@
  * ladder's Claude executors are `executor-mechanical` (Sonnet),
  * `executor-mechanical-haiku` (Haiku 5.5) and `executor-bounded` (Sonnet 5.5), `executor` (Opus medium, the default) and
  * `executor-heavy` / `-xhigh` (Opus high / xhigh). This engine's `principal`
- * profile (GPT-6 Astra) is the top rung of that ladder; its other profiles
+ * profile (GPT-6.2 Astra) is the top rung of that ladder; its other profiles
  * (Sol, Luna) are user request only, Sol also when `executorEngine` selects
  * the Codex lane. Never routine work unless `executorEngine`, or an
  * in-conversation instruction for one session or order, makes the Codex lane
@@ -15,8 +15,8 @@
  *
  * Three profiles, selected by `--profile` and nothing else:
  *
- *   heavy      (default)   GPT-6 Sol at high effort
- *   principal              GPT-6 Astra at xhigh effort
+ *   heavy      (default)   GPT-6.2 Sol at high effort
+ *   principal              GPT-6.2 Astra at xhigh effort
  *   luna                   GPT-6 Luna at xhigh effort (user request only)
  *
  * The rungs differ ONLY in model and effort — same sandbox, same idle
@@ -137,9 +137,9 @@
  * nothing:
  *
  *   { "codex": {
- *       "execHeavyModel": "gpt-6-sol",
+ *       "execHeavyModel": "gpt-6.2-sol",
  *       "execHeavyEffort": "high",
- *       "execPrincipalModel": "gpt-6-astra",
+ *       "execPrincipalModel": "gpt-6.2-astra",
  *       "execPrincipalEffort": "xhigh",
  *       "execLunaModel": "gpt-6-luna",
  *       "execLunaEffort": "xhigh",
@@ -160,13 +160,13 @@
  * helpersDir, and the integrity-ignore keys are SHARED with the review
  * runner — one Codex install, one set of machine facts.)
  *
- *   ORCHESTRA_EXEC_HEAVY_MODEL  Heavy-rung model (default gpt-6-sol).
+ *   ORCHESTRA_EXEC_HEAVY_MODEL  Heavy-rung model (default gpt-6.2-sol).
  *   ORCHESTRA_EXEC_HEAVY_EFFORT Heavy-rung reasoning effort (default high —
  *                               the exceptional-order executor exists to
  *                               converge in one round; passed to codex as
  *                               `-c model_reasoning_effort=<v>`).
  *   ORCHESTRA_EXEC_PRINCIPAL_MODEL
- *                               Principal-rung model (default gpt-6-astra).
+ *                               Principal-rung model (default gpt-6.2-astra).
  *   ORCHESTRA_EXEC_PRINCIPAL_EFFORT
  *                               Principal-rung reasoning effort (default
  *                               xhigh; Astra's ladder is
@@ -287,8 +287,8 @@ const DEFAULT_INTEGRITY_IGNORE = [
 // there is no effort ladder to select inside a profile (the removed `--tier`
 // flag was exactly that, and is not coming back).
 //
-//   heavy     GPT-6 Sol at high       — the exceptional-order rung
-//   principal GPT-6 Astra at xhigh    — the rung above it
+//   heavy     GPT-6.2 Sol at high       — the exceptional-order rung
+//   principal GPT-6.2 Astra at xhigh    — the rung above it
 //   luna      GPT-6 Luna at xhigh     — a lighter cross-vendor executor, user
 //                                       request only: reached solely by naming
 //                                       it, never by default or substitution
@@ -299,7 +299,7 @@ const DEFAULT_INTEGRITY_IGNORE = [
 // `codex.execLightModel` as a deprecated 2.0 key.)
 const EXEC_PROFILES = {
   heavy: {
-    model: 'gpt-6-sol',
+    model: 'gpt-6.2-sol',
     effort: 'high',
     modelEnv: 'ORCHESTRA_EXEC_HEAVY_MODEL',
     effortEnv: 'ORCHESTRA_EXEC_HEAVY_EFFORT',
@@ -307,7 +307,7 @@ const EXEC_PROFILES = {
     effortKey: 'execHeavyEffort',
   },
   principal: {
-    model: 'gpt-6-astra',
+    model: 'gpt-6.2-astra',
     effort: 'xhigh',
     modelEnv: 'ORCHESTRA_EXEC_PRINCIPAL_MODEL',
     effortEnv: 'ORCHESTRA_EXEC_PRINCIPAL_EFFORT',
@@ -2394,8 +2394,8 @@ function main() {
         '         [--timeout-ms <n>] [--forbid <cmd>]... [--cd <dir>] [--no-probe]\n' +
         '         [--kill-survivors | --preserve-survivors]\n' +
         '\n' +
-        '  --profile heavy        GPT-6 Sol at high effort (default)\n' +
-        '  --profile principal    GPT-6 Astra at xhigh effort\n' +
+        '  --profile heavy        GPT-6.2 Sol at high effort (default)\n' +
+        '  --profile principal    GPT-6.2 Astra at xhigh effort\n' +
         '  --profile luna         GPT-6 Luna at xhigh effort (user request only)\n' +
         '  --kill-survivors       kill every process that outlived the engine (default)\n' +
         '  --preserve-survivors   census them but leave them running\n' +

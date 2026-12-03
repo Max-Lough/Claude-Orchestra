@@ -9,6 +9,21 @@ touches.
 Entries name the failure that prompted the change. A harness that only records
 *what* it changed teaches nobody why the old way looked reasonable.
 
+## 3.12.0 — Codex defaults move to the latest models
+
+- **The Codex lanes defaulted to models two releases behind.** Codex's own model list
+  (CLI 0.171, refreshed 2026-12-02) now offers `gpt-6.2-sol` and `gpt-6.2-astra`; the
+  pack still defaulted to `gpt-6-sol` and `gpt-6-astra`.
+- **New defaults.** The Sol reviewer and the Sol executor (`reviewModel`,
+  `execHeavyModel`) use `gpt-6.2-sol`; the Astra principal rung and the cross-compare
+  architect (`execPrincipalModel`, `crossplanModel`, the MCP tool's default) use
+  `gpt-6.2-astra`. Luna stays `gpt-6-luna`, still the newest Luna. Efforts are
+  unchanged. A model pinned in `.claude/orchestra.json`, the environment or a flag
+  still wins, so a project that pinned the old ids keeps them until it unpins.
+- **Display names.** The roster and docs say GPT-6.2 Sol / GPT-6.2 Astra. The MCP
+  server maps both the new display names and the old ones ("GPT-6 Sol" still means
+  `gpt-6-sol`).
+
 ## 3.11.1 — leads are out of trial
 
 - **The trial was approved, but the leads were still labelled TRIAL.** The owner

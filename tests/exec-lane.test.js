@@ -1183,7 +1183,7 @@ function case19() {
     'the mis-routing escape hatch is missing'
   );
 
-  // The bounded rung (trial): Sonnet 5.5 pinned by exact model id between the
+  // The bounded rung (trial): Sonnet between the
   // mechanical rung and the default. Pins: the rung's identity (name, model,
   // effort, tools); the presence of each of its four routing conditions and
   // six exclusion phrases in its description and in the ORCHESTRA.md steering
@@ -1198,8 +1198,8 @@ function case19() {
     (bounded.match(/^(name|disallowedTools): .*$/gm) || []).join(' | ')
   );
   check(
-    'executor-bounded is Sonnet 5.5 (pinned model id) at high effort',
-    /^model: claude-sonnet-5-5$/m.test(bounded) && /^effort: high$/m.test(bounded),
+    'executor-bounded is Sonnet (latest, by alias) at high effort',
+    /^model: sonnet$/m.test(bounded) && /^effort: high$/m.test(bounded),
     (bounded.match(/^(model|effort): .*$/gm) || []).join(' | ')
   );
   // The routing conditions ARE the rung: each condition and exclusion phrase
@@ -1288,7 +1288,7 @@ function case19() {
   // first-rung row is pinned on its own.
   for (const [name, re] of [
     ['spelled-out mechanical orders start on executor-mechanical-haiku',
-      /^\| \*\*Spelled-out mechanical\*\*.*\| `executor-mechanical-haiku` \(Haiku 5\.5, high\) \| one strike \(BLOCKED, PARTIAL or REVISE\) → `executor-mechanical`/m],
+      /^\| \*\*Spelled-out mechanical\*\*.*\| `executor-mechanical-haiku` \(Haiku, high\) \| one strike \(BLOCKED, PARTIAL or REVISE\) → `executor-mechanical`/m],
     ['small logic fixes start on executor-bounded',
       /^\| \*\*Small logic fix\*\* whose done-criteria a named test can observe \| `executor-bounded`/m],
     ['ordinary code goes to Sol under executorEngine codex, otherwise executor',
@@ -1349,7 +1349,7 @@ function case19() {
   const companyRow =
     (protocol.match(/^\| Bounded executor \| `executor-bounded` \|.*$/m) || [''])[0];
   for (const [name, phrase] of [
-    ['is Sonnet 5.5 at high effort, on trial', '| Sonnet 5.5, high (trial) |'],
+    ['is Sonnet at high effort, on trial', '| Sonnet, high (trial) |'],
     ['requires the order to name the checks that prove it',
       'the order names the checks that prove it'],
     ['requires those checks to observe whether the change is right',
@@ -1421,7 +1421,7 @@ function case19() {
     /`executor-bounded` at high/.test(protocol),
     (protocol.match(/^3\. \*\*Effort follows the tier\.\*\*.*$/m) || ['no 8.3'])[0].slice(0, 300)
   );
-  // The Haiku mechanical rung (trial, 3.9.0): Haiku 5.5 pinned beside
+  // The Haiku mechanical rung (trial, 3.9.0): Haiku beside
   // executor-mechanical for fully spelled-out orders, one strike, off the
   // 3.5 chain. Its law is short on purpose (Haiku fails on long prose), so
   // what is pinned is identity, the four routing conditions, the evidence
@@ -1434,8 +1434,8 @@ function case19() {
     (haiku.match(/^(name|disallowedTools): .*$/gm) || []).join(' | ')
   );
   check(
-    'executor-mechanical-haiku is Haiku 5.5 (pinned model id) at high effort',
-    /^model: claude-haiku-5-5$/m.test(haiku) && /^effort: high$/m.test(haiku),
+    'executor-mechanical-haiku is Haiku (latest, by alias) at high effort',
+    /^model: haiku$/m.test(haiku) && /^effort: high$/m.test(haiku),
     (haiku.match(/^(model|effort): .*$/gm) || []).join(' | ')
   );
   for (const [name, phrase] of [
@@ -1503,8 +1503,8 @@ function case19() {
     );
   }
   check(
-    'ORCHESTRA.md company row lists executor-mechanical-haiku on Haiku 5.5, high (trial)',
-    /^\| Haiku mechanical executor \| `executor-mechanical-haiku` \| Haiku 5\.5, high \(trial\) \|/m.test(protocol),
+    'ORCHESTRA.md company row lists executor-mechanical-haiku on Haiku, high (trial)',
+    /^\| Haiku mechanical executor \| `executor-mechanical-haiku` \| Haiku, high \(trial\) \|/m.test(protocol),
     'no company row for executor-mechanical-haiku'
   );
   check(
@@ -1513,7 +1513,7 @@ function case19() {
     (protocol.match(/^3\. \*\*Effort follows the tier\.\*\*.*$/m) || ['no 8.3'])[0].slice(0, 300)
   );
 
-  // The Anthropic principal rung (3.9.0, D13): Opus 5.5 pinned at xhigh and
+  // The Anthropic principal rung (3.9.0, D13): Opus at xhigh and
   // max, NOT user-only, but never claiming the default ladder's top while
   // Astra is available. The Fable substitute for an unavailable Astra rung
   // is retired, so no Fable profile may be reachable by any routing text.
@@ -1524,8 +1524,8 @@ function case19() {
     const t = read(rel);
     const d = frontmatter(rel);
     check(
-      rel + ': is ' + name + ', pinned claude-opus-5-5 at ' + effort + ', and cannot spawn agents',
-      new RegExp('^name: ' + name + '$', 'm').test(t) && /^model: claude-opus-5-5$/m.test(t) &&
+      rel + ': is ' + name + ', on the opus alias at ' + effort + ', and cannot spawn agents',
+      new RegExp('^name: ' + name + '$', 'm').test(t) && /^model: opus$/m.test(t) &&
         new RegExp('^effort: ' + effort + '$', 'm').test(t) && /^disallowedTools: Agent$/m.test(t),
       (t.match(/^(name|model|effort|disallowedTools): .*$/gm) || []).join(' | ')
     );
@@ -1566,9 +1566,9 @@ function case19() {
   for (const [name, phrase] of [
     ['makes the Opus principal rung the top', 'the Opus principal rung is the top'],
     ['routes principal-shaped orders to executor-principal at PLAN time',
-      'Principal-shaped orders go to `executor-principal` (Opus 5.5, xhigh) at PLAN time'],
+      'Principal-shaped orders go to `executor-principal` (Opus, xhigh) at PLAN time'],
     ['escalates a double bounce at executor-heavy-xhigh to executor-principal-max',
-      'a double bounce at `executor-heavy-xhigh` escalates to `executor-principal-max` (Opus 5.5, max)'],
+      'a double bounce at `executor-heavy-xhigh` escalates to `executor-principal-max` (Opus, max)'],
     ['says in one line that Astra did not run', 'Say in one line that Astra did not run'],
     ['routes Opus-principal work to Sol review', 'its review goes to `reviewer-codex`'],
   ]) {

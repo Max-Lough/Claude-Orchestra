@@ -13,8 +13,8 @@ Without it, the harness is Claude-only: reviews run on the fresh-context Opus
 `executor-codex-principal` (GPT-6.2 Astra) is the top rung of the harness's
 default executor ladder, so installing or removing the pack changes where
 escalated work goes. Without the pack the Opus principal rung is the top: principal orders go to
-`executor-principal` (Opus 5.5, xhigh), a double bounce at `executor-heavy-xhigh`
-escalates to `executor-principal-max` (Opus 5.5, max), and the Director says in
+`executor-principal` (Opus, xhigh), a double bounce at `executor-heavy-xhigh`
+escalates to `executor-principal-max` (Opus, max), and the Director says in
 one line that Astra did not run. Review and
 cross-compare still degrade to Claude-only exactly as before.
 

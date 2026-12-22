@@ -192,6 +192,7 @@ Calls made here without an explicit owner ruling (veto before WO-1b):
   effort).
 - **The model is pinned** to `claude-opus-5-5`, because the case for this rung is about that
   model. The pin moves only by an explicit edit, not silently with the `opus` alias.
+  *Superseded 2026-12-21 (owner, 3.13.0): every Claude agent uses a family alias.*
 - **Naming.** `executor-principal` keeps its file name with new content. `executor-principal-max`
   is new. `executor-principal-xhigh` is retired, and the installer prunes it (WO-1b).
 - **Review lane.** Opus-principal work is Claude-authored, so it goes to Sol review. Only

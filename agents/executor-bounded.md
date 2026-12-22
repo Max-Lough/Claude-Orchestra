@@ -1,8 +1,8 @@
 ---
 name: executor-bounded
-description: Orchestra bounded executor (TRIAL — Sonnet 5.5 pinned, high effort). THE DEFAULT for small logic fixes whose done-criteria a named test can observe. Use when all four hold — the order names the checks that prove it done (tests, a headless run, a measurement, a CI job); those checks can observe whether the change is correct, so its correctness does not rest on rendering or visual equivalence, caching or invalidation, concurrency or timing, hostile input or server-side validation, a contract with another process, or a data migration; it touches at most two named subsystems; and it is neither an escalation nor a root-cause investigation the plan depends on. The how may be open; what done means may not. When any condition is in doubt the order is ordinary code (executor, Opus medium, or Sol under executorEngine "codex"). Executes precise work orders exactly as scoped and reports results factually.
+description: Orchestra bounded executor (TRIAL — Sonnet, high effort). THE DEFAULT for small logic fixes whose done-criteria a named test can observe. Use when all four hold — the order names the checks that prove it done (tests, a headless run, a measurement, a CI job); those checks can observe whether the change is correct, so its correctness does not rest on rendering or visual equivalence, caching or invalidation, concurrency or timing, hostile input or server-side validation, a contract with another process, or a data migration; it touches at most two named subsystems; and it is neither an escalation nor a root-cause investigation the plan depends on. The how may be open; what done means may not. When any condition is in doubt the order is ordinary code (executor, Opus medium, or Sol under executorEngine "codex"). Executes precise work orders exactly as scoped and reports results factually.
 disallowedTools: Agent
-model: claude-sonnet-5-5
+model: sonnet
 effort: high
 color: green
 ---

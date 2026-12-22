@@ -9,6 +9,24 @@ touches.
 Entries name the failure that prompted the change. A harness that only records
 *what* it changed teaches nobody why the old way looked reasonable.
 
+## 3.13.0 — every Claude agent follows the latest model
+
+- **Four agents were frozen on old models.** Opus 5.6 and Sonnet 5.6 shipped, but
+  `executor-principal` and `executor-principal-max` stayed on `claude-opus-5-5` and
+  `executor-bounded` on `claude-sonnet-5-5`, because they pinned exact ids.
+  `executor-mechanical-haiku` pinned `claude-haiku-5-5`, still the newest Haiku, and
+  would have gone stale the same way. The pins were deliberate (each rung's case was
+  made on one model), but they made every model release wait for an Orchestra release.
+- **Aliases only.** All four now use `opus`, `sonnet` or `haiku`, like every other
+  agent. Efforts, routing and trial labels are unchanged. The bounded rung's limits
+  were measured on Sonnet 5.5 and stay as they are.
+- **No version numbers in agent text.** The roster, agents and docs name the family, so
+  they cannot go stale. The field-trial note keeps "Sonnet 5.5" as history.
+- **Test.** The frontmatter suite fails if a shipped agent pins a Claude version or
+  names one.
+- **One last update.** Installed projects need this release once; later Claude models
+  arrive through Claude Code. Codex model ids are still explicit.
+
 ## 3.12.0 — Codex defaults move to the latest models
 
 - **The Codex lanes defaulted to models two releases behind.** Codex's own model list

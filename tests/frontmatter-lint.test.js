@@ -427,6 +427,34 @@ function case7() {
   );
 }
 
+function case8() {
+  section('8. Shipped agents follow the latest Claude models without an Orchestra release');
+  // A full id ("claude-opus-5-5") freezes the agent on that version until the
+  // harness ships an edit; a family alias moves with Claude Code.
+  const dirs = [path.join(MASTER, 'agents'), path.join(MASTER, 'agents', 'specialists')];
+  for (const pack of fs.readdirSync(path.join(MASTER, 'packs'))) {
+    dirs.push(path.join(MASTER, 'packs', pack, 'agents'));
+  }
+  const files = [];
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) if (f.endsWith('.md')) files.push(path.join(dir, f));
+  }
+  const pinned = [];
+  const versioned = [];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(MASTER, file);
+    const model = (text.match(/^model:[ \t]*(\S+)/m) || [])[1];
+    if (!/^(opus|sonnet|haiku|fable)$/.test(model || '')) pinned.push(rel + ': model: ' + model);
+    const named = text.match(/\b(?:opus|sonnet|haiku|fable)[ -]\d+(?:[.-]\d+)?/i);
+    if (named) versioned.push(rel + ': "' + named[0] + '"');
+  }
+  check('agent files were found', files.length > 0, dirs.join('\n'));
+  check('every agent\'s model is a family alias, never a version id', pinned.length === 0, pinned.join('\n'));
+  check('no agent text names a Claude model version', versioned.length === 0, versioned.join('\n'));
+}
+
 // ------------------------------------------------------------------ driver
 
 function finish() {
@@ -449,6 +477,7 @@ try {
   case5();
   case6();
   case7();
+  case8();
 } catch (e) {
   check('the suite ran to completion', false, (e && e.stack) || e);
 }

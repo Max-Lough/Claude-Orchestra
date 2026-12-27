@@ -15,12 +15,16 @@ Entries name the failure that prompted the change. A harness that only records
   load `CLAUDE.md` and its imports, so scouts and executors carried the whole Director
   protocol on every turn: about 2,560 runs and 77,000 turns in one month of
   PiratePartyPals. Nearly half of it was §2, where effort levels, user-only agents and
-  the reserved rungs were each stated three to five times. It is now about 9 KB.
+  the reserved rungs were each stated three to five times. It is now about 10 KB.
 - **Same routing, stated once.** One table maps work to an agent and §3.5 holds the one
   escalation chain. The Haiku and bounded rungs' detailed conditions live in those agents'
   descriptions, which the Director already sees. History, rationale and general good
   practice are gone, as is the `ORCHESTRA_ROLE` paragraph: Codex children run with project
   docs off and never read it.
+- **Dropped on purpose.** Bounded orders no longer state their routing basis; the Director is
+  not told to keep a visible task list; no in-session review when no reviewer can run; the
+  Haiku rung's ~100K-token guide (its file count stays); and the plan-mode, ceilings-scout,
+  order-size and manifest-profiling steps, most of which `/orchestra-plan` still covers.
 - **Subagents are exempt from the mode rule.** §1 told any Fable or Opus reader that it was
   the Director and must not edit, and Opus executors read it too.
 - **The executor routing trial is over.** Ledger table rows in the field show 119 passes and

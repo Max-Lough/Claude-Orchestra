@@ -103,8 +103,8 @@ The guard applies the same positive-evidence rule independently: it reads the se
 | Scout | `scout` | Haiku | read-only *where/what* mapping; cheap, fan out freely |
 | Detective | `detective` | Opus | read-only *why/how* investigation; one question per case, evidence chains, confidence grade |
 | Mechanical executor | `executor-mechanical` | Sonnet, high | airtight orders that are not fully spelled out, and every round after a Haiku strike |
-| Haiku mechanical executor | `executor-mechanical-haiku` | Haiku, high (trial) | **first rung** for spelled-out mechanical orders: commit/push a known file list, worktree prep, apply a given diff, run a named test set; one strike, then `executor-mechanical` |
-| Bounded executor | `executor-bounded` | Sonnet, high (trial) | **the default for small logic fixes** whose done-criteria a named test can observe |
+| Haiku mechanical executor | `executor-mechanical-haiku` | Haiku, high | **first rung** for spelled-out mechanical orders: commit/push a known file list, worktree prep, apply a given diff, run a named test set; one strike, then `executor-mechanical` |
+| Bounded executor | `executor-bounded` | Sonnet, high | **the default for small logic fixes** whose done-criteria a named test can observe |
 | Executor | `executor` | Opus, medium | ordinary code (UI and netcode included) when Sol is not the executor lane; where an order goes when its route is in doubt |
 | Heavy executor | `executor-heavy` / `executor-heavy-xhigh` | Opus high / xhigh | the same model at more effort. `executor-heavy`: visual, VFX and port-build work, and hard orders. `executor-heavy-xhigh`: foundational plumbing and double bounces only |
 | Principal executor † | `executor-codex-principal` | GPT-6.2 Astra, xhigh | **the top rung of the default ladder** — exceptional orders: many coupled moving parts, an approach the plan cannot settle, or a second bounce at the Opus heavy tier |
@@ -172,7 +172,7 @@ A long campaign fills the Director's context with every executor report, scout a
 
 ## Executor steering
 
-**Routing trial (pre-Early-Access).** Each order is routed by its kind at PLAN time, and no agent promotes itself. Leads apply the same table. The trial is re-evaluated after Early Access against the ledger's cheap-rung column.
+Each order is routed by its kind at PLAN time, and no agent promotes itself. Leads apply the same table.
 
 | Order | First rung | After a bounce |
 |---|---|---|
@@ -287,11 +287,11 @@ Who may start agents is settled in two places. Frontmatter does what it can expr
 - **Leads never edit code.** A `lead`, `lead-xhigh` or `lead-fable` may `Write`/`Edit` only `.md` files under `.claude/plans/leads/` (its status file and ledger), with the plan carve-out's symlink and hardlink containment, and never the pause file.
 - **A lead dispatches only its team:** `scout`, `detective`, every executor rung up to `executor-codex-principal` and `executor-principal-max`, the Sol executor `executor-codex-heavy` (so a lead applies the Director's routing table), the Luna executor `executor-codex-luna` (still user request only, carried by the charter), `reviewer` and `reviewer-codex`. Never another lead, a Fable executor, or a planning lane. A `model` or `effort` override is denied, as is `isolation: "remote"` and an explicit `run_in_background: true`. Children run in the background and each report wakes the lead; Claude Code 2.1.295's interactive `Agent` tool has no `run_in_background` field, so a missing field, `false` or `"false"` is allowed.
 - **A lead's budget clock forces check-ins.** The guard keeps one file per lead, `.claude/orchestra-leads/<agent_id>.json`, created on its first dispatch. It counts the lead's dispatches by agent type, per segment and over its lifetime, with a lead's `SendMessage` counted as `resume`. Once a segment passes `leads.maxMinutes` (default 120) or `leads.maxDispatches` (default 20), the lead's next `Agent` or `SendMessage` is denied: `Orchestra: lead budget crossed (…). Write your status file and return STATUS: CHECKPOINT now.` The state file must resolve inside the project, so a link at that path fails the clock open instead of writing elsewhere, and uninstall removes the directory. A main-session `SendMessage` to the lead's agent id starts a fresh segment and keeps the lifetime counts, which the Director checks against the lead's reported orders and rework. The clock never keys on `SubagentStart`, which also fires whenever a child's reply wakes the lead. Any state error fails open. No new hook registration is needed, because the guard's existing `PreToolUse` entry sees every call.
-- **Every subagent has a context gauge.** On each subagent tool call the guard reads the tail of that agent's own transcript and writes `.claude/orchestra-context/<agent_id>.json`: `type`, `context` (prompt tokens of its latest turn), `peak`, `compactions` (a drop below half the last reading), and `updated`. The Director reads it to choose between resuming a lead or executor and relaunching it fresh (ORCHESTRA.md §2 "Resume or relaunch"). The gauge never decides a call, fails open on any error, resolves inside the project like the clock, and is removed on uninstall.
+- **Every subagent has a context gauge.** On each subagent tool call the guard reads the tail of that agent's own transcript and writes `.claude/orchestra-context/<agent_id>.json`: `type`, `context` (prompt tokens of its latest turn), `peak`, `compactions` (a drop below half the last reading), and `updated`. The Director reads it to choose between resuming a lead or executor and relaunching it fresh (ORCHESTRA.md §2 Leads). The gauge never decides a call, fails open on any error, resolves inside the project like the clock, and is removed on uninstall.
 
 ## Ledger and plans
 
-Keep a visible task list for multi-step work, and keep `.claude/plans/ledger.md` across the session: per agent run, tool calls, wall-clock, verification runs, review verdict (ORCHESTRA.md §4). `/orchestra-plan` writes work orders to `.claude/plans/<slug>.md`; `/orchestra-review` runs an on-demand review of arbitrary existing changes; `/orchestra-status` reports the harness's live state — mode, enforcement, company, packs, config, Sol lane availability, plans/ledger.
+The Director keeps `.claude/plans/ledger.md` across the session: per agent run, tool calls, wall-clock, verification runs, review verdict (ORCHESTRA.md §4). `/orchestra-plan` writes work orders to `.claude/plans/<slug>.md`; `/orchestra-review` runs an on-demand review of arbitrary existing changes; `/orchestra-status` reports the harness's live state — mode, enforcement, company, packs, config, Sol lane availability, plans/ledger.
 
 ## Troubleshooting
 

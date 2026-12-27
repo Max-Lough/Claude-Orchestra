@@ -33,6 +33,10 @@ Entries name the failure that prompted the change. A harness that only records
   cheap-rung ledger column stays.
 - **`/orchestra-plan` cited sections that do not exist** (§8.1.5, §8.3.5) and two that were
   the wrong rule. Fixed.
+- **Agent files and READMEs now agree with the protocol.** `executor-heavy` and both READMEs
+  skipped `executor-heavy-xhigh` on the way to Astra; `executor` claimed every doubtful order
+  even where Sol is the executor lane; `/orchestra-plan` sent any coupled or uncertain work to
+  the principal rung, and left out a user request as a reason for an earlier review.
 - **Tests check facts, not sentences.** 65 checks matched exact protocol wording, so any
   trim broke the suite. They now read out which agent each row names, the order of the
   chain, the user-only set, the alarm line and the guard's state paths. New: every `§`

@@ -73,7 +73,7 @@
  *
  * Two write carve-outs remain (the pause file is not a third — see above):
  *   - plan files: Write/Edit/MultiEdit of markdown under .claude/plans/
- *     (ORCHESTRA.md §4 PLAN). Plans are Director thinking, not execution.
+ *     (ORCHESTRA.md §3.1). Plans are Director thinking, not execution.
  *   - memory files: CLAUDE.md / CLAUDE.local.md anywhere in the project, plus
  *     user-level memory under Claude's config dir ($CLAUDE_CONFIG_DIR or
  *     ~/.claude): its CLAUDE.md and markdown inside memory/memories
@@ -828,7 +828,7 @@ function pauseFileStatus(root) {
   return { state: 'active' };
 }
 
-// Plan-file carve-out (ORCHESTRA.md §4 PLAN): the Director may author plan
+// Plan-file carve-out (ORCHESTRA.md §3.1): the Director may author plan
 // files itself — markdown inside <project>/.claude/plans/ by default, plus
 // any project-relative path matching directorPlanPatterns (see loadPolicy()).
 // Containment is checked on the REAL (symlink-resolved) path so a
@@ -1329,7 +1329,7 @@ function main(raw) {
     return allow(); // t.state === 'corrupt' or 'empty': no positive evidence, stands down
   }
 
-  // Exempt mutations: plan-file authorship (§4 PLAN — .claude/plans/*.md
+  // Exempt mutations: plan-file authorship (§3.1 — .claude/plans/*.md
   // plus any directorPlanPatterns matches) and memory-file authorship
   // (§3.1 — CLAUDE.md/CLAUDE.local.md, auto-memory, plus any
   // directorMemoryPatterns matches; marker block protected). Each can also

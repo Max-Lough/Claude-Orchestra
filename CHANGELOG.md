@@ -9,6 +9,39 @@ touches.
 Entries name the failure that prompted the change. A harness that only records
 *what* it changed teaches nobody why the old way looked reasonable.
 
+## 3.14.0 — a shorter protocol for newer models
+
+- **ORCHESTRA.md had grown to 29.6 KB, and every subagent pays for it.** Custom subagents
+  load `CLAUDE.md` and its imports, so scouts and executors carried the whole Director
+  protocol on every turn: about 2,560 runs and 77,000 turns in one month of
+  PiratePartyPals. Nearly half of it was §2, where effort levels, user-only agents and
+  the reserved rungs were each stated three to five times. It is now about 10 KB.
+- **Same routing, stated once.** One table maps work to an agent and §3.5 holds the one
+  escalation chain. The Haiku and bounded rungs' detailed conditions live in those agents'
+  descriptions, which the Director already sees. History, rationale and general good
+  practice are gone, as is the `ORCHESTRA_ROLE` paragraph: Codex children run with project
+  docs off and never read it.
+- **Dropped on purpose.** Bounded orders no longer state their routing basis; the Director is
+  not told to keep a visible task list; no in-session review when no reviewer can run; the
+  Haiku rung's ~100K-token guide (its file count stays); and the plan-mode, ceilings-scout,
+  order-size and manifest-profiling steps, most of which `/orchestra-plan` still covers.
+- **Subagents are exempt from the mode rule.** §1 told any Fable or Opus reader that it was
+  the Director and must not edit, and Opus executors read it too.
+- **The executor routing trial is over.** Ledger table rows in the field show 119 passes and
+  7 strikes for `executor-mechanical-haiku`, 56 and 2 for `executor-mechanical`, 21 and 0
+  for `executor-bounded`. The TRIAL labels and the re-evaluation notes are gone; the
+  cheap-rung ledger column stays.
+- **`/orchestra-plan` cited sections that do not exist** (§8.1.5, §8.3.5) and two that were
+  the wrong rule. Fixed.
+- **Agent files and READMEs now agree with the protocol.** `executor-heavy` and both READMEs
+  skipped `executor-heavy-xhigh` on the way to Astra; `executor` claimed every doubtful order
+  even where Sol is the executor lane; `/orchestra-plan` sent any coupled or uncertain work to
+  the principal rung, and left out a user request as a reason for an earlier review.
+- **Tests check facts, not sentences.** 65 checks matched exact protocol wording, so any
+  trim broke the suite. They now read out which agent each row names, the order of the
+  chain, the user-only set, the alarm line and the guard's state paths. New: every `§`
+  reference must resolve, every named agent must ship, and ORCHESTRA.md stays under 12 KB.
+
 ## 3.13.0 — every Claude agent follows the latest model
 
 - **Four agents were frozen on old models.** Opus 5.6 and Sonnet 5.6 shipped, but

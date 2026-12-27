@@ -74,7 +74,7 @@
  * the brief so the reviewer runs the canonical commands instead of guessing.
  *
  * Both the tier and the manifest are Orchestra review POLICY (ORCHESTRA.md
- * §8.3), engine-agnostic by design. This runner merely implements that policy
+ * §8.4), engine-agnostic by design. This runner merely implements that policy
  * for the Codex engine; when review falls back per ORCHESTRA.md §5 (Codex
  * unavailable), the fallback reviewer applies the same rules by hand. Any
  * future review engine must implement them too.

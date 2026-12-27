@@ -1155,7 +1155,7 @@ function case19() {
     (execFm.match(/^(model|effort): .*$/gm) || []).join(' | ')
   );
   check(
-    'executor declares itself the ordinary-code rung when Sol is not the executor lane (3.10.0 routing trial)',
+    'executor declares itself the ordinary-code rung when Sol is not the executor lane (3.10.0)',
     /Use for ordinary code — UI and netcode included — when the Sol executor is not the project's executor lane/.test(frontmatter('agents/executor.md')),
     frontmatter('agents/executor.md').slice(0, 160)
   );
@@ -1183,12 +1183,11 @@ function case19() {
     'the mis-routing escape hatch is missing'
   );
 
-  // The bounded rung (trial): Sonnet between the
+  // The bounded rung: Sonnet between the
   // mechanical rung and the default. Pins: the rung's identity (name, model,
   // effort, tools); the presence of each of its four routing conditions and
-  // six exclusion phrases in its description and in the ORCHESTRA.md steering
-  // row; its escalation status (off the 3.5 chain, side-entry sentences); and
-  // one phrase per law delta versus executor.md. Not every sentence of the
+  // six exclusion phrases in its description, which is what the Director
+  // routes by; and one phrase per law delta versus executor.md. Not every sentence of the
   // agent file is pinned; README and CHANGELOG are unpinned by house practice.
   const bounded = read('agents/executor-bounded.md');
   const boundedFm = frontmatter('agents/executor-bounded.md');
@@ -1278,152 +1277,155 @@ function case19() {
     );
   }
 
-  // 4. ORCHESTRA.md is the Director's own copy of the ladder. Pin the
-  //    presence of selected phrases an order's routing, and executor-bounded's
-  //    escalation status, turn on — one check per pinned phrase (except three
-  //    pre-existing checks that each pin two phrases), so a deleted phrase
-  //    usually names itself. Not every sentence of ORCHESTRA.md is pinned.
+  // 4. ORCHESTRA.md is the Director's own copy of the routing. These checks
+  //    read FACTS out of it (which agent a row names, the order of the chain,
+  //    who is user request only, the limits) and match the few words that carry
+  //    each fact, so most rewording and any shortening leaves the suite alone. A rung's
+  //    detailed conditions are pinned on its own description, above and below.
   const protocol = read('ORCHESTRA.md');
-  // 3.10.0 routing trial: the steering table routes by order kind. Each
-  // first-rung row is pinned on its own.
-  for (const [name, re] of [
-    ['spelled-out mechanical orders start on executor-mechanical-haiku',
-      /^\| \*\*Spelled-out mechanical\*\*.*\| `executor-mechanical-haiku` \(Haiku, high\) \| one strike \(BLOCKED, PARTIAL or REVISE\) → `executor-mechanical`/m],
-    ['small logic fixes start on executor-bounded',
-      /^\| \*\*Small logic fix\*\* whose done-criteria a named test can observe \| `executor-bounded`/m],
-    ['ordinary code goes to Sol under executorEngine codex, otherwise executor',
-      /^\| \*\*Ordinary code\*\*.*`executor-codex-heavy` \(Sol\) when the `codex` pack is installed and `executorEngine: "codex"`; otherwise `executor` \(Opus, medium\)/m],
-    ['visual work starts on executor-heavy or Sol, xhigh only after a bounce',
-      /^\| \*\*Visual, VFX, port builds\*\* \| `executor-heavy` \(Opus, high\), or Sol under `executorEngine: "codex"` \| `executor-heavy-xhigh`, only after a bounce \|/m],
-    ['foundational plumbing is what reaches executor-heavy-xhigh at PLAN time',
-      /^\| \*\*Foundational plumbing\*\*.*\| `executor-heavy-xhigh` \(Opus, xhigh\)/m],
-  ]) {
-    check('ORCHESTRA.md steering table: ' + name, re.test(protocol), 'steering row missing or reworded');
+  const protocolLine = (re) => (protocol.match(re) || [''])[0];
+  const sectionOf = (n) => (protocol.match(new RegExp('^## ' + n + '\\. [\\s\\S]*?(?=^## \\d|(?![\\s\\S]))', 'm')) || [''])[0];
+  const names = (s) => (s.match(/`[a-z][a-z0-9]*(?:-[a-z0-9]+)*`/g) || []).map((q) => q.slice(1, -1));
+  const facts = (where, text, list) => {
+    for (const [name, re] of list) check('ORCHESTRA.md ' + where + ': ' + name, re.test(text), text.slice(0, 400) || 'the text is gone');
+  };
+  // The whole routing table: each row's kind of work and EVERY agent it names,
+  // so an extra, missing, swapped or reordered agent fails.
+  const routes = [
+    [/where\/what/i, 'scout'],
+    [/why\/how/i, 'detective'],
+    [/exact files.*exact edit/i, 'executor-mechanical-haiku'],
+    [/airtight.*not spelled out/i, 'executor-mechanical'],
+    [/small logic fix.*checks/i, 'executor-bounded'],
+    [/^ordinary code/i, 'executor'],
+    [/hard.*cross-subsystem.*visual.*port builds/i, 'executor-heavy'],
+    [/^foundational(?!.*principal).*long-term/i, 'executor-heavy-xhigh'],
+    [/^foundational.*principal-shaped/i, 'executor-codex-principal executor-principal'],
+    [/three or more orders/i, 'lead lead-xhigh'],
+    [/^review/i, 'reviewer-codex reviewer'],
+  ];
+  const rows = sectionOf(2).split('\n').filter((l) => /^\| /.test(l)).slice(1).map((l) => l.split('|').map((c) => c.trim()));
+  check('ORCHESTRA.md routing table has exactly the ' + routes.length + ' known rows', rows.length === routes.length, rows.map((r) => r[1]).join('\n'));
+  routes.forEach(([work, agents], i) => {
+    const r = rows[i] || ['', '', ''];
+    check('ORCHESTRA.md routing row ' + (i + 1) + ' sends its work to exactly: ' + agents,
+      work.test(r[1]) && names(r[2]).join(' ') === agents, r.join(' | '));
+  });
+  facts('routing table', (rows[8] || []).join(' '), [
+    ['executor-principal only when Astra is unavailable or the user names it', /`executor-principal`[^;]*when Astra is unavailable or the user names it/],
+  ]);
+  const userOnly = protocolLine(/^- \*\*User request only:\*\*.*$/m);
+  const [userOnlyList, engineException = ''] = userOnly.split('One exception');
+  check(
+    'ORCHESTRA.md: the user-request-only agents are exactly the Fable, Sol and Luna ones',
+    names(userOnlyList).sort().join(',') ===
+      'executor-codex-heavy,executor-codex-luna,executor-fable,executor-fable-xhigh,lead-fable',
+    userOnly || 'no user-request-only line'
+  );
+  facts('executorEngine exception', engineException, [
+    ['needs the codex pack', /`codex` pack installed/],
+    ['is Sol, for ordinary code and visual work', /`executorEngine: "codex"`.*\bSol\b.*ordinary code and visual work/],
+    ['never reaches Fable or Luna', /^(?!.*(?:Fable|Luna)).+/],
+  ]);
+  facts('2', sectionOf(2), [
+    ['route by what the order leaves open', /what the order leaves open/],
+    ['doubt moves a Haiku order to executor-mechanical, and a mechanical or bounded one to ordinary code',
+      /doubtful Haiku order[^;.]*`executor-mechanical`; a doubtful mechanical or bounded order is ordinary code/],
+    ['the xhigh and principal rungs are reserved', /`executor-heavy-xhigh` and the principal rungs take only their own rows and escalations/],
+    ['a Codex executor that cannot run is announced at once', /cannot run, tell the user[^.]*right away/],
+    ['only survivors that could not be killed spoil timing evidence', /survivors the runner could not kill/],
+  ]);
+  const escalateRule = protocolLine(/^5\. \*\*Escalate.*$/m);
+  const chain = names((escalateRule.match(/`[a-z-]+`(?: \([^)]*\))?(?: → `[a-z-]+`(?: \([^)]*\))?)+/) || [''])[0]);
+  check(
+    'ORCHESTRA.md 3.5: one escalation chain, in order (no bounded, Fable, Sol or Luna rung on it)',
+    chain.join(' > ') === 'executor-mechanical-haiku > executor-mechanical > executor > executor-heavy > executor-heavy-xhigh > executor-codex-principal' &&
+      (escalateRule.match(/→/g) || []).length === chain.length - 1,
+    escalateRule || 'no rule 5'
+  );
+  facts('3.5', escalateRule, [
+    ['two bounces move an order up', /after two bounces on a rung/],
+    ['executor-mechanical-haiku gets one strike', /`executor-mechanical-haiku` \(one strike\)/],
+    ['executor-principal-max tops the chain when Astra is unavailable', /`executor-principal-max` when Astra is unavailable/],
+    ['visual work moves up after one bounce', /visual work[^;.]*`executor-heavy-xhigh` after one bounce on `executor-heavy` or Sol/],
+    ['executor-bounded goes to executor, at once when mis-routed', /`executor-bounded` goes to `executor` after two bounces, or at once if[^.]*mis-routed/],
+  ]);
+  facts('8.3', protocolLine(/^3\. .*`effort`.*$/m), [['model and effort are never set on an Agent call', /^3\. \**never set `model` or `effort` on an `Agent` call/i]]);
+  facts('4', sectionOf(4), [
+    ['branches merge once every lead is DONE, in charter order, with conflicts BLOCKED',
+      /once every lead is DONE[^.]*charter order[^.]*BLOCKED/i],
+  ]);
+  facts('8', sectionOf(8), [
+    ['a fresh fixer gets the prior report', /fresh agent gets the prior report/],
+    ['non-text work comes back with evidence', /non-text work[^.]*evidence/i],
+  ]);
+
+  // The mode rule: subagents load this file too, so it must exempt them, keep
+  // the leads bound, and keep the pause switch away from everyone.
+  facts('1', sectionOf(1), [
+    ['Fable and Opus direct', /Fable or Opus → DIRECTOR MODE/],
+    ['other models work normally', /NORMAL MODE/],
+    ['subagents are neither, and only leads apply the rest', /Subagent → neither\.[^\n]*Only leads apply the rest/],
+    ['the pause switch is off limits to agents', /pause switch[^.]*off limits to every agent/i],
+  ]);
+  facts('6', sectionOf(6), [
+    ['only the user pauses, by file or environment', /only the user pauses[^.]*`\.claude\/orchestra\.pause`[^.]*`ORCHESTRA_PAUSE=1`/i],
+    ['no agent may, by any tool or command', /neither you nor any agent[^.]*any tool or command/i],
+  ]);
+  const reviewSection = sectionOf(5);
+  facts('5', reviewSection, [
+    ['Claude-authored work goes to reviewer-codex, Codex-authored work to reviewer', /Claude-authored[^.;,]*`reviewer-codex`[,;][^.;]*Codex-authored[^.;,]*`reviewer`/],
+    ['one integration review for two or more leads, at the seams', /two or more leads:?\**[^\n]*integration review[^\n]*seams/i],
+    ['the reviewer confirms a docs-only claim', /docs-only[^\n]*reviewer confirms/i],
+    ['the change is committed before review', /committed first and pinned/],
+  ]);
+  check('reviewer.md verifies a docs-only routing from the diff', /\*\*docs-only\*\* routing is a claim too: confirm from the diff/.test(read('agents/reviewer.md')), 'the docs-only check is gone');
+  const alarm = '⚠ CROSS-FAMILY REVIEW UNAVAILABLE — Sol did not review this campaign: `<reason>`. ' +
+    'Falling back to fresh-context Anthropic review; work continues.';
+  check('ORCHESTRA.md 5: the alarm line is its own line, and the README quotes it exactly',
+    protocol.split('\n').includes(alarm) && read('README.md').includes(alarm), 'the alarm line drifted');
+
+  // Every hyphenated name in backticks is an agent or skill that ships, and
+  // every core agent is named.
+  const shipped = ['agents', 'packs/codex/agents'].map((dir) =>
+    fs.readdirSync(path.join(MASTER, dir)).filter((f) => /\.md$/.test(f)).map((f) => f.slice(0, -3)));
+  const skills = ['skills', 'packs/codex/skills'].flatMap((dir) => fs.readdirSync(path.join(MASTER, dir)));
+  const named = new Set(names(protocol));
+  const unknown = [...named].filter((n) => n.includes('-') && !shipped[0].concat(shipped[1], skills).includes(n));
+  check('ORCHESTRA.md names only agents and skills that ship', unknown.length === 0, unknown.join(', '));
+  check('ORCHESTRA.md names every core agent', shipped[0].every((n) => named.has(n)), shipped[0].filter((n) => !named.has(n)).join(', '));
+
+  // Section references. Agents and skills cite "§3.5" and the like; a
+  // renumbered protocol must not leave them pointing at nothing (3.14.0 found
+  // two in /orchestra-plan).
+  {
+    const targets = new Set();
+    let section = '';
+    for (const l of protocol.split('\n')) {
+      const h = /^## (\d+)\. /.exec(l);
+      const r = /^(\d+)\. /.exec(l);
+      if (h) targets.add((section = h[1]));
+      else if (r && section) targets.add(section + '.' + r[1]);
+    }
+    const citing = ['ORCHESTRA.md', 'README.md', 'packs/codex/README.md', 'hooks/orchestra-guard.js'];
+    for (const dir of ['agents', 'agents/specialists', 'packs/codex/agents'])
+      for (const f of fs.readdirSync(path.join(MASTER, dir))) if (/\.md$/.test(f)) citing.push(dir + '/' + f);
+    for (const dir of ['skills', 'packs/codex/skills'])
+      for (const d of fs.readdirSync(path.join(MASTER, dir)))
+        if (fs.existsSync(path.join(MASTER, dir, d, 'SKILL.md'))) citing.push(dir + '/' + d + '/SKILL.md');
+    for (const f of fs.readdirSync(path.join(MASTER, 'packs/codex/hooks'))) if (/\.js$/.test(f)) citing.push('packs/codex/hooks/' + f);
+    const dangling = [];
+    for (const rel of citing)
+      for (const m of read(rel).matchAll(/§(\d+(?:\.\d+)*)/g)) if (!targets.has(m[1])) dangling.push(rel + ' §' + m[1]);
+    check('every § reference in the agents, skills, READMEs and hooks resolves in ORCHESTRA.md', targets.size > 8 && dangling.length === 0, dangling.join(', '));
   }
-  check(
-    'ORCHESTRA.md reserves the xhigh and principal rungs for foundational plumbing and double bounces',
-    /\*\*The xhigh and principal rungs are reserved\.\*\*/.test(protocol) &&
-      /take foundational plumbing at PLAN time and double bounces \(§3\.5\), and nothing else/.test(protocol),
-    'the reserved-rungs paragraph is missing or reworded'
-  );
-  check(
-    'ORCHESTRA.md routes by what the order leaves open, not diff size',
-    /Route by what the order leaves open, not by how big the diff is/.test(protocol),
-    'the route-by-openness rule is missing — this is the rule that keeps Sonnet from being overloaded'
-  );
-  check(
-    'ORCHESTRA.md still escalates across the vendor line to Astra',
-    /double bounce at the heavy tier escalates straight to Astra/.test(protocol),
-    'the vendor-crossing escalation sentence is missing'
-  );
-  check(
-    'ORCHESTRA.md marks the Fable, Sol and Luna executors user-request-only',
-    /\*\*Everything else on the bench is user request only\*\*/.test(protocol) &&
-      /the Fable executors \(`executor-fable`, `executor-fable-xhigh`\), the Sol executor \(`executor-codex-heavy`\) and the Luna executor/.test(protocol),
-    'the user-request-only paragraph is missing or reworded'
-  );
-  check(
-    'ORCHESTRA.md 3.5 carries the full five-rung escalation ladder',
-    /`executor-mechanical` → `executor` → `executor-heavy` → `executor-heavy-xhigh` → `executor-codex-principal`/.test(protocol),
-    (protocol.match(/^5\. \*\*Escalate.*$/m) || ['no rule 5'])[0].slice(0, 300)
-  );
-  const escalateRule = (protocol.match(/^5\. \*\*Escalate.*$/m) || [''])[0];
-  check(
-    'ORCHESTRA.md 3.5 escalation chain does not pass through executor-bounded',
-    escalateRule !== '' && !/escalate one rung \([^)]*executor-bounded/.test(escalateRule),
-    escalateRule.slice(0, 400) || 'no rule 5'
-  );
-  for (const [name, sentence] of [
-    ['3.5 makes executor-bounded a side entry, never an escalation target',
-      '`executor-bounded` sits beside this chain, not on it: it is never an escalation target.'],
-    ['3.5 keeps bounded fix rounds on the rung and sends a double bounce or mis-route to executor',
-      'Its fix rounds stay with it, as on any rung (§8.5); an order that bounces off it twice, ' +
-        'or that it or a review shows was mis-routed, goes to `executor`.'],
-  ]) {
-    check(
-      'ORCHESTRA.md ' + name,
-      escalateRule.includes(sentence),
-      'missing from rule 5: ' + sentence
-    );
-  }
-  const companyRow =
-    (protocol.match(/^\| Bounded executor \| `executor-bounded` \|.*$/m) || [''])[0];
-  for (const [name, phrase] of [
-    ['is Sonnet at high effort, on trial', '| Sonnet, high (trial) |'],
-    ['requires the order to name the checks that prove it',
-      'the order names the checks that prove it'],
-    ['requires those checks to observe whether the change is right',
-      'those checks can observe whether the change is right'],
-  ]) {
-    check(
-      'ORCHESTRA.md company row for executor-bounded ' + name,
-      companyRow.includes(phrase),
-      'missing from the company row: ' + phrase + '\n' +
-        (companyRow.slice(0, 200) || 'no company row')
-    );
-  }
-  // 3.10.0: the conditions moved from the old down (bounded) row into the
-  // bounded-rung paragraph.
-  const downRow = (protocol.match(/^\*\*The bounded rung asks one more question.*$/m) || [''])[0];
-  for (const phrase of [
-    'Never when correctness rests on',
-    'rendering or visual equivalence',
-    'caching or invalidation',
-    'concurrency or timing',
-    'hostile input or server-side validation',
-    'a contract with another process',
-    'a data migration',
-  ]) {
-    check(
-      'ORCHESTRA.md bounded-rung paragraph excludes: ' + phrase,
-      downRow.includes(phrase),
-      'missing from the bounded-rung paragraph: ' + phrase
-    );
-  }
-  for (const [name, phrase] of [
-    ['condition 1, the order names the checks that prove it done',
-      'the order names the checks that prove it done'],
-    ['condition 2, those checks can observe whether the change is right',
-      'those checks can observe whether the change is right'],
-    ['condition 3, it touches at most two named subsystems',
-      'it touches at most two named subsystems'],
-    ['condition 4, neither an escalation nor a plan-critical root-cause investigation',
-      'neither an escalation nor a root-cause investigation the plan depends on'],
-  ]) {
-    check(
-      'ORCHESTRA.md bounded-rung paragraph requires ' + name,
-      downRow.includes(phrase),
-      'missing from the bounded-rung paragraph: ' + phrase
-    );
-  }
-  check(
-    'ORCHESTRA.md asks the bounded-rung question, can the order\'s own checks see whether the change is right',
-    /can the order's own checks see whether the change is right\?/.test(protocol),
-    'the observability question that gates the bounded rung is missing'
-  );
-  const boundedPara =
-    (protocol.match(/^\*\*The bounded rung asks one more question.*$/m) || [''])[0];
-  for (const [name, sentence] of [
-    ['sends an order in doubt on any bounded condition to executor',
-      'When any bounded condition is in doubt, the order is ordinary code.'],
-    ['requires a bounded order to name its checks and state its routing basis',
-      'An order to `executor-bounded` names its checks under verification and states its ' +
-        'routing basis (which conditions held and why), so a bounce can be read against it.'],
-  ]) {
-    check(
-      'ORCHESTRA.md bounded-rung paragraph ' + name,
-      boundedPara.includes(sentence),
-      'missing from the bounded-rung paragraph: ' + sentence
-    );
-  }
-  check(
-    'ORCHESTRA.md 8.3 pins executor-bounded at high effort',
-    /`executor-bounded` at high/.test(protocol),
-    (protocol.match(/^3\. \*\*Effort follows the tier\.\*\*.*$/m) || ['no 8.3'])[0].slice(0, 300)
-  );
-  // The Haiku mechanical rung (trial, 3.9.0): Haiku beside
-  // executor-mechanical for fully spelled-out orders, one strike, off the
-  // 3.5 chain. Its law is short on purpose (Haiku fails on long prose), so
+
+  // Every subagent loads this file on every turn, so its size is a running cost.
+  check('ORCHESTRA.md stays under 12 KB', Buffer.byteLength(protocol) < 12 * 1024, Buffer.byteLength(protocol) + ' bytes');
+
+  // The Haiku mechanical rung (3.9.0): Haiku beside
+  // executor-mechanical for fully spelled-out orders, one strike, the
+  // first rung of the 3.5 chain. Its law is short on purpose (Haiku fails on long prose), so
   // what is pinned is identity, the four routing conditions, the evidence
   // section, and the one-strike fall-through.
   const haiku = read('agents/executor-mechanical-haiku.md');
@@ -1471,46 +1473,6 @@ function case19() {
     'executor-mechanical-haiku report format has an UNVERIFIED section inside the report block',
     /^UNVERIFIED$/m.test(haikuReport),
     haikuReport.slice(0, 200) || 'no fenced report-format block found'
-  );
-  check(
-    'ORCHESTRA.md 3.5 escalation chain starts at executor-mechanical-haiku (3.10.0)',
-    escalateRule.includes('escalate one rung (`executor-mechanical-haiku` → `executor-mechanical` → `executor`'),
-    escalateRule.slice(0, 400) || 'no rule 5'
-  );
-  check(
-    'ORCHESTRA.md 3.5 gives executor-mechanical-haiku one strike, then executor-mechanical',
-    escalateRule.includes(
-      '`executor-mechanical-haiku`, the chain\'s first rung, allows one strike: any BLOCKED, ' +
-        'PARTIAL or REVISE sends the next round to `executor-mechanical` with both reports.'
-    ),
-    'the one-strike sentence is missing from rule 5'
-  );
-  // 3.10.0: the conditions moved from the old down (haiku) row into the
-  // Haiku-rung paragraph.
-  const haikuRow = (protocol.match(/^\*\*The Haiku rung takes the change itself.*$/m) || [''])[0];
-  for (const phrase of [
-    'the exact files and the exact edit',
-    'nothing left to design or choose',
-    'it names checks that exercise the change and can observe whether it is right',
-    'it touches one subsystem',
-    'it is not an escalation, a fix order carrying reviewer findings, or a class sweep',
-    'When any condition is in doubt, it goes to `executor-mechanical`',
-  ]) {
-    check(
-      'ORCHESTRA.md Haiku-rung paragraph requires: ' + phrase,
-      haikuRow.includes(phrase),
-      'missing from the Haiku-rung paragraph: ' + phrase + '\n' + (haikuRow.slice(0, 120) || 'no Haiku-rung paragraph')
-    );
-  }
-  check(
-    'ORCHESTRA.md company row lists executor-mechanical-haiku on Haiku, high (trial)',
-    /^\| Haiku mechanical executor \| `executor-mechanical-haiku` \| Haiku, high \(trial\) \|/m.test(protocol),
-    'no company row for executor-mechanical-haiku'
-  );
-  check(
-    'ORCHESTRA.md 8.3 pins executor-mechanical-haiku at high effort',
-    /`executor-mechanical-haiku` and `executor-bounded` at high/.test(protocol),
-    (protocol.match(/^3\. \*\*Effort follows the tier\.\*\*.*$/m) || ['no 8.3'])[0].slice(0, 300)
   );
 
   // The Anthropic principal rung (3.9.0, D13): Opus at xhigh and
@@ -1561,27 +1523,6 @@ function case19() {
     !/Fable[^\n.]*(substitut|stand(s|ing)? in)/i.test(protocol) &&
       !/(substitut|stand(s|ing)? in)[^\n.]*Fable/i.test(protocol),
     (protocol.match(/^.*Fable.*substitut.*$|^.*substitut.*Fable.*$/im) || ['ok'])[0].slice(0, 300)
-  );
-  const unavailable = (protocol.match(/^\*\*When the Astra rung is unavailable\*\*.*$/m) || [''])[0];
-  for (const [name, phrase] of [
-    ['makes the Opus principal rung the top', 'the Opus principal rung is the top'],
-    ['routes principal-shaped orders to executor-principal at PLAN time',
-      'Principal-shaped orders go to `executor-principal` (Opus, xhigh) at PLAN time'],
-    ['escalates a double bounce at executor-heavy-xhigh to executor-principal-max',
-      'a double bounce at `executor-heavy-xhigh` escalates to `executor-principal-max` (Opus, max)'],
-    ['says in one line that Astra did not run', 'Say in one line that Astra did not run'],
-    ['routes Opus-principal work to Sol review', 'its review goes to `reviewer-codex`'],
-  ]) {
-    check(
-      'ORCHESTRA.md Astra-unavailable paragraph ' + name,
-      unavailable.includes(phrase),
-      'missing: ' + phrase + '\n' + (unavailable.slice(0, 200) || 'no Astra-unavailable paragraph')
-    );
-  }
-  check(
-    'ORCHESTRA.md 3.5 tops the chain at executor-principal-max when Astra is unavailable',
-    escalateRule.includes('or `executor-principal-max` when the Astra rung is unavailable'),
-    escalateRule.slice(0, 400)
   );
   // Leads (3.9.0; trial approved 2026-12-01): Opus and Fable tiers, one law. Pins the frontmatter the
   // platform acts on (tools, model, effort, maxTurns), the clauses WO-0
@@ -1694,39 +1635,29 @@ function case19() {
   check('lead returns CHECKPOINT on a budget-clock denial and after a maxTurns stop',
     /"lead budget crossed": return STATUS: CHECKPOINT with TRIGGER: budget clock/.test(leadDoc) &&
       /STATUS: CHECKPOINT with TRIGGER: maxTurns/.test(leadDoc), 'a checkpoint trigger is missing');
-  const leadsPara = (protocol.match(/^\*\*Leads \(interactive[\s\S]*?(?=\n\n)/m) || [''])[0];
-  for (const [name, phrase] of [
-    ['the threshold', 'A sub-goal of three or more work orders, or one that needs its own review cycle'],
-    ['flat direction below it', 'Below that threshold, direct flat as above.'],
-    ['the 8-order cap', 'at most 8 chartered work orders'],
-    ['launch and record the agent id', 'Launch each lead and record its agent id'],
-    ['the CronCreate check-in', 'keep one `CronCreate` check-in (default every 45 min)'],
-    ['a stale seq', 'flag a `seq` unchanged across two check-ins'],
-    ['the dispatch-count cross-check', 'compare the guard\'s dispatch counts'],
-    ['no silent continuation on an escalation', 'Never let it continue silently.'],
-    ['resume by agent id', '**Resume by agent id**'],
-    ['the maxTurns-stop resume', 'A lead stopped by `maxTurns` leaves no report'],
-    ['the check-in reads the context gauge', 'read each status file and context gauge'],
-    ['the gauge file', '`.claude/orchestra-context/<agent id>.json`'],
-    ['relaunch past ~250k instead of resuming', 'Past roughly 250k, launch a fresh lead on the same charter'],
-    ['compaction is a backstop', 'Leads auto-compact at 500k as a backstop, not a plan.'],
-    ['leads never edit code', 'Leads never edit code'],
-    ['interactive only', 'interactive sessions only'],
+  // The Director's side of the leads: the limits and the state files the
+  // guard writes. The paths are read out of the guard, so they cannot drift.
+  const leadsPara = (protocol.match(/^\*\*Leads\*\* \(interactive[\s\S]*?(?=\n## )/m) || [''])[0];
+  const guardDir = (name) => ((new RegExp('const ' + name + " = path\\.join\\('\\.claude', '([^']+)'\\)").exec(guardSrc) || [])[1] || 'missing-in-guard');
+  for (const [name, re] of [
+    ['interactive sessions only', /^\*\*Leads\*\* \(interactive sessions only\)/],
+    ['at most 8 orders and 3 parallel leads', /at most 8 orders each, at most 3 parallel leads/],
+    ['the agent id is recorded at launch', /record each lead's agent id/i],
+    ['a CronCreate check-in every 45 min on the status file', /`CronCreate` check-in \([^)]*\b45 min\)[^\n]*`\.claude\/plans\/leads\/<name>\/status\.md`/],
+    ['a stale seq is a problem', /`seq` unchanged across two check-ins/],
+    ['the check-in is deleted when no lead runs', /delete the check-in when no lead runs/i],
+    ['a gap in the dispatch counts is a question for the lead', /dispatch counts[^\n]*ask the lead about any gap/],
+    ['an ESCALATION gets a decision, and an extension its reason', /ESCALATION with a decision[^\n]*extension with its reason in the ledger/],
+    ['resume by agent id, not name, with SendMessage', /resume by agent id, not name[^\n]*`SendMessage`/i],
+    ['the gauge is read before a resume, and ~250k means a fresh lead', /read the gauge first: past roughly 250k[^\n]*fresh lead/i],
+    ['a maxTurns stop leaves no report', /stopped by `maxTurns` leaves no report/],
   ]) {
-    check('ORCHESTRA.md Leads paragraph: ' + name, leadsPara.includes(phrase), 'missing: ' + phrase);
+    check('ORCHESTRA.md Leads: ' + name, re.test(leadsPara), leadsPara.slice(0, 200) || 'no Leads block');
   }
-  check('ORCHESTRA.md requires an integration review for two or more leads',
-    /a campaign with two or more leads also ends with one integration review/.test(protocol) &&
-      /pointed at the seams between their scopes/.test(protocol),
-    'the integration-review clause is missing from §5');
-  check('ORCHESTRA.md Leads paragraph stays one short block (≤ 8 lines; the plan budgets ~25 for all lead text)',
-    leadsPara.split('\n').length <= 8, leadsPara.split('\n').length + ' lines');
-
-  check(
-    'ORCHESTRA.md 8.3 pins executor-principal at xhigh and executor-principal-max at max',
-    /`executor-principal` and `executor-fable-xhigh` at xhigh, `executor-principal-max` at max/.test(protocol),
-    (protocol.match(/^3\. \*\*Effort follows the tier\.\*\*.*$/m) || ['no 8.3'])[0].slice(0, 400)
-  );
+  for (const constant of ['LEADS_STATE_REL', 'CONTEXT_STATE_REL']) {
+    const file = '`.claude/' + guardDir(constant) + '/<agent id>.json`';
+    check('ORCHESTRA.md Leads names the guard\'s ' + constant + ' file', leadsPara.includes(file), 'missing: ' + file);
+  }
 }
 
 // The principal rung's charter has to reach the ENGINE, not just the launcher.
@@ -1972,18 +1903,6 @@ function case26() {
     'executor-codex-luna: flags a PREFLIGHT off-default pin against gpt-6-luna/xhigh',
     /`gpt-6-luna`\/`xhigh`/.test(launcher),
     'the PREFLIGHT relay rule is missing'
-  );
-  const protocol = read('ORCHESTRA.md');
-  check(
-    'ORCHESTRA.md lists the Luna executor as user-request-only',
-    /\| Luna executor †‡ \| `executor-codex-luna` \| GPT-6 Luna, xhigh \|/.test(protocol) &&
-      /the Luna executor \(`executor-codex-luna`\)\. No routing rule reaches them/.test(protocol),
-    'the Luna roster row or user-request-only mention is missing'
-  );
-  check(
-    'ORCHESTRA.md keeps Luna off the escalation ladder and the steering table',
-    !/→ `executor-codex-luna`/.test(protocol) && !/\| \*\*up[^\n]*executor-codex-luna/.test(protocol),
-    'executor-codex-luna appears on a default route'
   );
 }
 
